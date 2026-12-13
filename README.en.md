@@ -4,7 +4,7 @@
 
 A Python system that creates a daily English quiz about false cognates using AI. It renders the banners and narrates them with a synthetic voice. English words are recorded with an English voice and checked by speech recognition. It then builds the videos, sends them for approval on Telegram and publishes them to **TikTok, Facebook, Instagram and YouTube Shorts**, in Portuguese and Spanish.
 
-Built with generative AI (Claude Code) as a programming tool. I designed the architecture, the business rules and the prompts, and validated the system with real tests in production.
+Built almost entirely through prompts with Claude Code — the AI wrote the code. My role: designing the product and architecture, defining the business and safety rules, writing the prompts, setting up the accounts and APIs, and testing in production to find failures and decide the fixes.
 
 ## Features
 

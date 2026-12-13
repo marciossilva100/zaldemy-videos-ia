@@ -4,7 +4,7 @@
 
 Sistema em Python que, todos os dias, cria um quiz de inglês sobre falsos cognatos com IA. Ele desenha os banners, narra com voz sintética (o inglês é gravado em inglês e conferido por reconhecimento de fala), monta os vídeos, pede aprovação pelo Telegram e publica no **TikTok, Facebook, Instagram e YouTube Shorts**, em português e em espanhol.
 
-Desenvolvido com IA generativa (Claude Code) como ferramenta de programação. A arquitetura, as regras de negócio, os prompts e a validação com testes reais em produção são meus.
+Construído quase 100% por prompts com o Claude Code — o código foi escrito pela IA. Meu papel: definir o produto e a arquitetura, as regras de negócio e de segurança, escrever os prompts, configurar as contas e APIs, e testar em produção para encontrar falhas e decidir as correções.
 
 ## Documentação
 
