@@ -7,14 +7,14 @@
   "anthropic_modelo": "claude-opus-5-5",
   "anthropic_esforco": "medium",
 
-  "idiomas": ["pt", "es"],
+  "idiomas": ["pt"],
   "horario": "19:50",
 
   "tts": {
     "provedor": "google",
     "fallback": "elevenlabs",
-    "elevenlabs": { "voz": "cgSgspJ2msm6clMCkdW9", "modelo": "eleven_multilingual_v2", "stability": 0.4, "similarity_boost": 0.8, "style": 0.3, "use_speaker_boost": true, "speed": 1.10 },
-    "speaking_rate": 1.25,
+    "elevenlabs": { "voz": "cgSgspJ2msm6clMCkdW9", "modelo": "eleven_multilingual_v2", "stability": 0.4, "similarity_boost": 0.8, "style": 0.3, "use_speaker_boost": true, "speed": 1.00 },
+    "speaking_rate": 1.00,
     "genero": "masculino",
     "pronuncia": { "Zaldemy": "Záldemy" },
     "pt": { "language_code": "pt-BR", "masculino": "pt-BR-Chirp3-HD-Puck", "feminino": "pt-BR-Chirp3-HD-Leda" },
@@ -25,7 +25,7 @@
 
   "video": {
     "atraso_inicial": 0.25,
-    "pausas": [2.0, 0.8, 1.2],
+    "pausas": [2.0, 0.8, 4.0],
     "transicao": 0.35,
     "fps": 30,
     "aviso_duracao_max": 20

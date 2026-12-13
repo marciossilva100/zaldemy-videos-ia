@@ -69,13 +69,15 @@ def gravar_provedor_voz(provedor: str) -> bool:
 
 
 def gravar_velocidade_voz(velocidade: float) -> bool:
-    """Troca só o "speed" da ElevenLabs no config.json, mantendo o resto do arquivo como está."""
+    """Grava a velocidade para as duas vozes: "speed" da ElevenLabs e "speaking_rate" do Google,
+    mantendo o resto do config.json como está."""
     caminho = RAIZ / "config.json"
     texto = caminho.read_text(encoding="utf-8")
     novo, n = re.subn(r'("elevenlabs"\s*:\s*\{[^}]*"speed"\s*:\s*)[0-9.]+', rf"\g<1>{velocidade:.2f}", texto, count=1)
-    if n:
+    novo, n2 = re.subn(r'("speaking_rate"\s*:\s*)[0-9.]+', rf"\g<1>{velocidade:.2f}", novo, count=1)
+    if n or n2:
         caminho.write_text(novo, encoding="utf-8")
-    return bool(n)
+    return bool(n and n2)
 
 
 ROTULOS_VOLUME = {"muito_baixo": "Muito baixo", "baixo": "Baixo", "medio": "Médio"}
@@ -428,7 +430,7 @@ class Painel(tk.Tk):
             messagebox.showinfo("Velocidade da voz", f"Salvo: velocidade {vel:.2f}.\n\n"
                                 "Vale a partir do próximo conteúdo gerado.")
         else:
-            messagebox.showerror("Velocidade da voz", "Não achei a velocidade da ElevenLabs no config.json.")
+            messagebox.showerror("Velocidade da voz", "Não achei a velocidade da ElevenLabs e/ou do Google no config.json.")
 
     def _amostra_local(self, ref: Path, velocidade: float) -> tuple[str, Path]:
         """Teste de velocidade SEM chamar a ElevenLabs: acelera/desacelera (sem mudar o tom) uma
@@ -483,6 +485,7 @@ class Painel(tk.Tk):
         cfg = ler_config()
         vel = self._velocidade_escolhida()
         cfg["tts"].setdefault("elevenlabs", {})["speed"] = vel
+        cfg["tts"]["speaking_rate"] = vel  # mesma velocidade para a voz do Google
         self.btn_ouvir.state(["disabled"])
         self.lbl_voz.configure(text=f"Preparando a voz (velocidade {vel:.2f})...")
 
