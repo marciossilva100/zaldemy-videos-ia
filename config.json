@@ -1,0 +1,125 @@
+{
+  "provedor_texto": "claude_code",
+  "fallback_texto": "",
+  "claude_code_path": "",
+  "claude_code_modelo": "",
+  "claude_code_timeout_s": 180,
+  "anthropic_modelo": "claude-opus-5-5",
+  "anthropic_esforco": "medium",
+
+  "idiomas": ["pt", "es"],
+  "horario": "19:50",
+
+  "tts": {
+    "provedor": "google",
+    "fallback": "elevenlabs",
+    "elevenlabs": { "voz": "cgSgspJ2msm6clMCkdW9", "modelo": "eleven_multilingual_v2", "stability": 0.4, "similarity_boost": 0.8, "style": 0.3, "use_speaker_boost": true, "speed": 1.10 },
+    "speaking_rate": 1.25,
+    "genero": "masculino",
+    "pronuncia": { "Zaldemy": "Záldemy" },
+    "pt": { "language_code": "pt-BR", "masculino": "pt-BR-Chirp3-HD-Puck", "feminino": "pt-BR-Chirp3-HD-Leda" },
+    "es": { "language_code": "es-US", "masculino": "es-US-Chirp3-HD-Puck", "feminino": "es-US-Chirp3-HD-Leda" }
+  },
+
+  "voz_teste_caracteres_por_s": 14,
+
+  "video": {
+    "atraso_inicial": 0.25,
+    "pausas": [2.0, 0.8, 1.2],
+    "transicao": 0.35,
+    "fps": 30,
+    "aviso_duracao_max": 20
+  },
+  "musica": { "arquivo": "assobio_passeio.wav", "volume": "baixo", "abaixar_na_fala": 0.4 },
+
+  "narracao_max_caracteres": [400, 400, 400],
+
+  "telas_disponiveis": ["treino", "flashcards", "pronuncia", "frases", "conversa"],
+
+  "cores": {
+    "destaque": "#FFE14D",
+    "rosa": "#F472B6",
+    "verde_agua": "#4FE3C8",
+    "paleta": [
+      { "nome": "teal",     "base": "#0E9488", "claro": "#14B8A6", "escuro": "#0F766E", "suave": "#CCFBF1", "etiqueta": "#134E4A" },
+      { "nome": "vermelho", "base": "#E11D48", "claro": "#F43F5E", "escuro": "#BE123C", "suave": "#FFE4E6", "etiqueta": "#881337" },
+      { "nome": "rosa",     "base": "#DB2777", "claro": "#EC4899", "escuro": "#BE185D", "suave": "#FCE7F3", "etiqueta": "#831843" },
+      { "nome": "azul",     "base": "#2563EB", "claro": "#3B82F6", "escuro": "#1D4ED8", "suave": "#DBEAFE", "etiqueta": "#1E3A8A" },
+      { "nome": "roxo",     "base": "#7C3AED", "claro": "#8B5CF6", "escuro": "#6D28D9", "suave": "#EDE9FE", "etiqueta": "#4C1D95" },
+      { "nome": "laranja",  "base": "#EA580C", "claro": "#F97316", "escuro": "#C2410C", "suave": "#FFEDD5", "etiqueta": "#7C2D12" }
+    ]
+  },
+
+  "textos": {
+    "pt": {
+      "lang_html": "pt-BR",
+      "etiqueta_quiz": "Quiz de inglês",
+      "comente_ab": "Comente A ou B 👇",
+      "resposta_label": "Resposta:",
+      "outras_label": "Outras que enganam:",
+      "salve": "Salve pra não cair nessa. 📌",
+      "frente": "FRENTE",
+      "verso": "VERSO",
+      "chat_voce": "Você",
+      "chat_ia": "IA do Zaldemy",
+      "linha_idiomas": "16 idiomas, tudo explicado em português.",
+      "badge_topo": "DISPONÍVEL NO",
+      "finais": {
+        "tiktok": {"banner": "Grátis. **Procure Zaldemy no**", "fala": "Grátis. Procure Zaldemy no Google Play."},
+        "instagram": {"banner": "Grátis. **Link na bio**", "fala": "Grátis no Google Play. Link na bio."},
+        "facebook": {"banner": "Grátis. **Link na descrição**", "fala": "Grátis no Google Play. Link na descrição."}
+      },
+      "descricao": {
+        "comente": "Comente A ou B antes de ver a resposta 👇",
+        "salve_tiktok": "Salve para não cair nessa pegadinha 📌",
+        "salve_instagram": "Salve este post e siga o @zaldemy para mais pegadinhas do inglês 📌",
+        "gratis": "É grátis e em português.",
+        "procure": "Procure Zaldemy no Google Play.",
+        "link_bio": "Link na bio 🔗",
+        "link_descricao": "Link na descrição 👇",
+        "links_facebook": "📱 Android: https://play.google.com/store/apps/details?id=com.zaldemy.app\n🍎 iPhone: zaldemy.com",
+        "credito_elevenlabs": "🎙️ Voz gerada por IA",
+        "hashtags": "#aprenderingles #inglesparainiciantes #dicasdeingles #ingles #zaldemy",
+        "frase_recurso": {
+          "flashcard": "No Zaldemy, a palavra que você erra vira flashcard com repetição espaçada",
+          "chat": "No Zaldemy, você fala em inglês e a inteligência artificial corrige"
+        }
+      }
+    },
+    "es": {
+      "lang_html": "es",
+      "etiqueta_quiz": "Quiz de inglés",
+      "comente_ab": "Comenta A o B 👇",
+      "resposta_label": "Respuesta:",
+      "outras_label": "Otras que engañan:",
+      "salve": "Guárdalo para no pasar pena. 📌",
+      "frente": "FRENTE",
+      "verso": "REVERSO",
+      "chat_voce": "Tú",
+      "chat_ia": "Zaldemy",
+      "linha_idiomas": "Aprende inglés y 15 idiomas más.",
+      "badge_topo": "DISPONIBLE EN",
+      "finais": {
+        "tiktok": {"banner": "Gratis. **Busca Zaldemy en**", "fala": "Gratis. Busca Zaldemy en Google Play."},
+        "instagram": {"banner": "Gratis. **Link en la bio**", "fala": "Gratis en Google Play. Link en la bio."},
+        "facebook": {"banner": "Gratis. **Link en la descripción**", "fala": "Gratis en Google Play. Link en la descripción."}
+      },
+      "descricao": {
+        "comente": "Comenta A o B antes de ver la respuesta 👇",
+        "salve_tiktok": "Guárdalo para no caer en esta trampa 📌",
+        "salve_instagram": "Guarda este post y sigue a @zaldemy para más trampas del inglés 📌",
+        "gratis": "Es gratis.",
+        "procure": "Busca Zaldemy en Google Play.",
+        "link_bio": "Link en la bio 🔗",
+        "link_descricao": "Link en la descripción 👇",
+        "links_facebook": "📱 Android: https://play.google.com/store/apps/details?id=com.zaldemy.app\n🍎 iPhone: zaldemy.com",
+        "credito_elevenlabs": "🎙️ Voz generada por IA",
+        "hashtags": "#aprenderingles #inglesfacil #ingles #englishtips #zaldemy",
+        "frase_recurso": {
+          "flashcard": "En Zaldemy, la palabra que fallas se vuelve flashcard con repaso espaciado",
+          "chat": "En Zaldemy, hablas en inglés y la inteligencia artificial te corrige"
+        }
+      }
+    }
+  }
+}

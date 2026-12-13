@@ -1,0 +1,35 @@
+# Robô de Reels do Facebook + Instagram (Meta Business Suite). Caminhos relativos partem da pasta do projeto.
+# Publica depois do TikTok, no mesmo horário e com a mesma aprovação pelo Telegram (tiktok/config.toml).
+
+# false = não publica no Facebook nem no Instagram.
+ativo = true
+
+# Como publicar em cada rede:
+# "api" = Graph API oficial (token no .env: META_PAGE_TOKEN); se falhar antes de publicar, usa o navegador.
+# "navegador" = pelo Meta Business Suite no Chrome do robô (como um post feito à mão).
+metodo_facebook = "navegador"
+metodo_instagram = "api"
+
+# Mesmo Chrome do robô do TikTok (o login do Facebook é feito uma vez pelo painel: "Entrar no Facebook").
+perfil_chrome = "tiktok/perfil_chrome"
+
+# ÚNICOS destinos permitidos. O robô confere estes IDs na tela antes de enviar e de novo antes de publicar.
+business_id = "1603470687859299"   # portfólio Zaldemy
+page_id = "1412949108571049"       # Página Zaldemy (Facebook)
+page_name = "Zaldemy"
+ig_asset_id = "1298020286725708"   # Instagram @zaldemy (como aparece no criador)
+ig_handle = "zaldemy"
+
+# NUNCA publicar nestas (outras Páginas da mesma conta). Se aparecerem no criador, o robô para.
+paginas_proibidas = ["1171232242736877", "113613143768290"]
+nomes_proibidos = ["EtaFome", "Papo Artificial", "Marcios Paixão"]
+
+# Janela
+largura_janela = 1440
+altura_janela = 900
+
+# Tempos máximos, em segundos.
+timeout_pagina_s = 45
+timeout_upload_s = 300
+confirmacao_s = 600
+intervalo_verificacao_s = 60

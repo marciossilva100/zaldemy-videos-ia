@@ -1,0 +1,27 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+output/
+logs/
+data/*.tmp
+tiktok/perfil_chrome/
+tiktok/posted.json
+data/aprovacoes.json
+data/aprovacao.lock
+facebook/posted.json
+assets/finais/*.tmp.wav
+secrets/
+youtube/posted.json
+youtube/posted.tmp
+
+# Gerado ou pessoal (não versionar)
+.env.*
+!.env.example
+*.lnk
+data/
+assets/ingles/
+assets/finais/*.wav
+facebook/*.tmp
+*.log

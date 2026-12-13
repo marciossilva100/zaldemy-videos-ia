@@ -1,0 +1,31 @@
+# Robô de publicação no TikTok. Caminhos relativos partem da pasta do projeto.
+
+# Conta que deve estar logada (sem o @). Se for outra, o robô para sem enviar nada.
+expected_username = "zaldemy"
+
+# Perfil do Chrome só do robô (o login é feito uma vez pelo painel: "Entrar no TikTok").
+perfil_chrome = "tiktok/perfil_chrome"
+
+# Horário da publicação automática diária (HH:MM). Depois de mudar, clique em "Agendar publicação" no painel.
+horario_publicacao = "20:00"
+
+# Aprovação pelo Telegram (bot no .env: TELEGRAM_BOT_TOKEN). Com true, só publica depois que você aprovar.
+exigir_aprovacao = true
+# Sem aprovação até este horário, não publica naquele dia.
+aprovacao_limite = "23:00"
+
+# Qual vídeo publicar: output/AAAA-MM-DD/<idioma>/video.mp4 e a seção TIKTOK de descricoes.txt.
+pasta_saida = "output"
+idioma = "pt"
+
+# Janela (o layout do TikTok Studio muda abaixo de 1366 px de largura).
+largura_janela = 1440
+altura_janela = 960
+
+# Tempos máximos, em segundos.
+timeout_pagina_s = 30
+timeout_upload_s = 180
+timeout_capa_s = 60
+timeout_confirmacao_s = 120
+verificacao_forte_s = 300
+intervalo_verificacao_s = 30

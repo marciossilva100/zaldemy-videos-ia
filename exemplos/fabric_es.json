@@ -1,0 +1,65 @@
+{
+  "palavra": "fabric",
+  "cenario": "tienda de ropa",
+  "contexto": "En la tienda de ropa, el vendedor dice:",
+  "frase": "This fabric is soft.",
+  "pergunta": "¿Qué significa “fabric”?",
+  "opcao_a": "Fábrica",
+  "opcao_b": "Tela",
+  "correta": "B",
+  "resposta_titulo": "B) ¡Tela!",
+  "correcao": "Y “fábrica” en inglés es **factory**.",
+  "outras": [
+    {
+      "en": "Library",
+      "errado": "Librería",
+      "certo": "Biblioteca"
+    },
+    {
+      "en": "Assist",
+      "errado": "Asistir",
+      "certo": "Ayudar"
+    }
+  ],
+  "banner3": {
+    "visual": "chat",
+    "titulo_1": "¿Te equivocaste?",
+    "titulo_2": "Practica hablando.",
+    "flashcard": {
+      "frente": "",
+      "verso": ""
+    },
+    "chat": [
+      {
+        "autor": "usuario",
+        "texto": "¿Cómo digo “tela” en inglés?"
+      },
+      {
+        "autor": "ia",
+        "texto": "Se dice “fabric”. Repite: This fabric is soft."
+      },
+      {
+        "autor": "usuario",
+        "texto": "This fabric is soft!"
+      }
+    ],
+    "destaques": [
+      {
+        "icone": "som",
+        "texto": "Escucha cómo se dice"
+      },
+      {
+        "icone": "mic",
+        "texto": "Habla y te corrige"
+      }
+    ],
+    "tela": "conversa"
+  },
+  "narracao": [
+    "¡Quiz de inglés! En la tienda de ropa, el vendedor dice: This fabric is soft. ¿Qué significa fabric? A: Fábrica. O B: Tela? Comenta A o B.",
+    "Respuesta: B, ¡Tela! Y fábrica en inglés es factory. Otras que engañan: Library no es librería, es biblioteca. Assist no es asistir, es ayudar. Guárdalo para no pasar pena.",
+    "¿Te equivocaste? Practica hablando. Escucha cómo se dice. Habla y te corrige. Aprende inglés y 15 idiomas más. Gratis. Busca Zaldemy en Google Play."
+  ],
+  "gancho_descricao": "En la tienda de ropa, el vendedor dice: \"This fabric is soft\"",
+  "emoji_descricao": "👕"
+}

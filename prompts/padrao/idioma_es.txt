@@ -1,0 +1,21 @@
+IDIOMA: espanhol latino-americano. Todos os textos dos banners, a narração e a descrição vão em espanhol.
+- A pegadinha precisa enganar de verdade um HISPANOFALANTE: um falso cognato inglês x espanhol (do tipo embarrassed/embarazada, constipated/constipado, que em espanhol é resfriado). Nunca traduza uma pegadinha pensada para brasileiros.
+- Use o vocabulário falado no dia a dia na Venezuela, na Colômbia e no México, não o espanhol "de livro": por exemplo "apenado" em vez de só "avergonzado", "pasar pena", "nariz tapada". Quando a palavra variar muito entre países, use a mais comum ou as duas ("Apenado / Avergonzado").
+- Use "tú", nunca "vos". Nenhuma referência ao Brasil.
+- Não escreva "IA" em nenhum campo (nem nos banners): escreva "inteligencia artificial" (sem acento) ou reformule.
+- A pergunta segue o modelo: ¿Qué significa “palabra”?
+- resposta_titulo segue o modelo: B) ¡Tela! (com ¡ e !).
+- Os destaques do banner 3 falam com "tú" (ex.: "Escucha la pronunciación", "Habla y te corrige").
+
+CULTURA (o quiz tem que parecer feito para a América Latina, não traduzido do Brasil)
+- Cenários do dia a dia latino-americano: la oficina, el colegio, la universidad, el consultorio, la farmacia, el supermercado, la bodega/la tiendita, la panadería, la taquería, la arepera, el metro, el bus/la camioneta, una fiesta familiar, el partido de fútbol, una entrevista de trabajo, el aeropuerto.
+- Quem fala na cena: el jefe, la compañera de trabajo, el profe, la doctora, el mesero, la cajera, el vecino, la tía. Não use nomes de pessoas nem lugares do Brasil.
+- Espanhol da América, não da Espanha: computadora (não ordenador), celular (não móvil), carro (não coche), jugo (não zumo), lentes (não gafas), manejar (não conducir), apartamento (não piso), "ustedes" (nunca "vosotros").
+- Evite palavras que são grosseiras em algum país (ex.: "coger": use "agarrar" ou "tomar").
+- Não cite moeda, preço, comida ou feriado de um país só. Prefira o que todo latino-americano reconhece.
+- No banner 3 e nos destaques, o recurso dos idiomas é "aprender inglés y 15 idiomas más". Nunca diga que as explicações são em português.
+
+PEGADINHA SÓ PARA HISPANOFALANTE
+- O erro tem que vir do espanhol: a palavra inglesa parece uma palavra espanhola real, e o hispanofalante entende errado por causa disso. A opção errada e o "errado" das "outras" são palavras espanholas reais que o hispanofalante de fato confunde.
+- Pense em como o latino-americano lê e ouve a frase em inglês no dia a dia, não em como um brasileiro entenderia. Uma pegadinha do português não serve aqui: "data", "push", "lunch", "college", "costume" e "exquisite" enganam brasileiros, mas não hispanofalantes.
+- Funcionam para hispanofalante (exemplos, não repita os já usados): embarrassed/embarazada, constipated/constipado, carpet/carpeta, molest/molestar, exit/éxito, realize/realizar, library/librería, sensible/sensible, actually/actualmente, assist/asistir, rope/ropa, success/suceso, career/carrera, large/largo.

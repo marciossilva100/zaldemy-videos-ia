@@ -1,0 +1,25 @@
+# Robô do YouTube Shorts (YouTube Data API v3). Publica depois do TikTok, Facebook e Instagram,
+# com a mesma aprovação pelo Telegram. Usa o mesmo vídeo e a mesma descrição do TikTok.
+
+# false = não publica no YouTube.
+ativo = true
+
+# ÚNICO canal permitido (o do Zaldemy). Se a autorização apontar para outro canal, o robô para.
+canal_id = "UCcW3QluAqANc_SzfnytA2Tg"
+
+# Credenciais (fora do Git). O token é criado na primeira autorização: python youtube/youtube_shorts.py --autorizar
+client_secret = "secrets/youtube_client_secret.json"
+token = "secrets/youtube_token.json"
+
+# 27 = Educação
+categoria = "27"
+
+# Aviso "Uso de IA" (conteúdo alterado ou sintético). true = declara (voz da narração é sintética).
+conteudo_sintetico = true
+
+# A capa (banner 1) é obrigatória: sem ela, o vídeo fica privado e o robô avisa no Telegram.
+exigir_capa = true
+
+# Tempos máximos, em segundos.
+processamento_max_s = 900
+intervalo_verificacao_s = 20

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="{{ lang_html }}">
+<head>
+<meta charset="utf-8">
+<style>
+{{ css_base|safe }}
+body { background: {{ p1.base }}; }
+.c-claro { left: 620px; top: -260px; background: {{ p1.claro }}; }
+.c-escuro { left: -300px; top: 1500px; background: {{ p1.escuro }}; }
+.etiqueta { top: 270px; color: var(--quase-preto); }
+.contexto {
+  position: absolute; left: 90px; top: 524px; width: 830px; height: 60px;
+  font-size: 40px; font-weight: 700; letter-spacing: 0; line-height: 60px;
+  color: {{ p1.suave }}; white-space: nowrap;
+}
+.pergunta-bloco {
+  position: absolute; left: 90px; top: 592px; width: 830px; height: 340px;
+  font-size: 84px; font-weight: 800; letter-spacing: -0.035em; line-height: 86px;
+}
+.pergunta-bloco .pegadinha { color: var(--amarelo); }
+.pergunta-bloco .frase { font-size: 1.05em; line-height: 1em; letter-spacing: -0.03em; text-indent: -0.08em; margin-top: 0.05em; }
+.pergunta-bloco .perg { margin-top: 0.025em; white-space: nowrap; }
+.op { height: 142px; padding: 0 40px 0 32px; }
+.op1 { top: 976px; }
+.op2 { top: 1146px; }
+.letra {
+  flex: 0 0 90px; width: 90px; height: 90px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 44px; font-weight: 800; color: var(--quase-preto);
+}
+.letra.a { background: var(--amarelo); }
+.letra.b { background: var(--rosa); }
+.op-texto {
+  margin-left: 28px; flex: 1; height: 100px; line-height: 100px;
+  font-size: 58px; font-weight: 800; letter-spacing: -0.01em; color: var(--quase-preto);
+  white-space: nowrap;
+}
+.comente {
+  position: absolute; left: 90px; top: 1482px; width: 830px; height: 90px; line-height: 90px;
+  font-size: 66px; font-weight: 800; letter-spacing: 0.02em; color: var(--amarelo); white-space: nowrap;
+}
+</style>
+</head>
+<body>
+<div class="circulo c-claro"></div>
+<div class="circulo c-escuro"></div>
+
+<div class="etiqueta">{{ t.etiqueta_quiz }}</div>
+<div class="contexto" data-fit data-fit-min="26">{{ c.contexto }}</div>
+<div class="pergunta-bloco titulo-ws" data-fit data-fit-min="44">
+  <div class="frase">{{ frase_html|safe }}</div>
+  <div class="perg">{{ pergunta_html|safe }}</div>
+</div>
+
+<div class="card op op1 inc-esq">
+  <div class="letra a">A</div>
+  <div class="op-texto" data-fit data-fit-min="30">{{ c.opcao_a }}</div>
+</div>
+<div class="card op op2 inc-dir">
+  <div class="letra b">B</div>
+  <div class="op-texto" data-fit data-fit-min="30">{{ c.opcao_b }}</div>
+</div>
+
+<div class="comente" data-fit="w" data-fit-min="40">{{ comente_html|safe }}</div>
+<script>{{ fit_js|safe }}</script>
+</body>
+</html>

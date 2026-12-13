@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="{{ lang_html }}">
+<head>
+<meta charset="utf-8">
+<style>
+{{ css_base|safe }}
+body {
+  background:
+    radial-gradient(ellipse 760px 720px at 108% 63%, rgba(45, 212, 191, 0.30), rgba(45, 212, 191, 0) 72%),
+    linear-gradient(180deg, #0C1530 0%, #1E3A8A 100%);
+}
+.logo { position: absolute; left: 90px; top: 268px; width: 393px; }
+.titulo {
+  position: absolute; left: 90px; top: 366px; width: 830px; height: 170px;
+  font-size: 86px; font-weight: 800; letter-spacing: -0.035em; line-height: 78px;
+}
+.titulo .l2 { color: var(--verde-agua); }
+.titulo > div { white-space: nowrap; }
+
+/* Celular */
+.phone-img { position: absolute; left: 66px; top: 562px; width: 348px; height: 648px; }
+.phone-moldura {
+  position: absolute; left: 100px; top: 585px; width: 290px; height: 600px;
+  border: 13px solid #05070D; border-radius: 48px; overflow: hidden; background: #0B1220;
+  transform: rotate(-4deg); box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+}
+.phone-moldura img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+
+/* Flashcards */
+.fc {
+  position: absolute; top: 708px; width: 218px; height: 164px; border-radius: 26px;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.28);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 14px;
+}
+.fc.frente { left: 418px; background: #fff; transform: rotate(-2deg); }
+.fc.verso { left: 700px; background: #14B8A6; transform: rotate(2deg); }
+.fc .rotulo { font-size: 21px; font-weight: 800; letter-spacing: 0.14em; height: 30px; line-height: 30px; }
+.fc.frente .rotulo { color: #0F766E; }
+.fc.verso .rotulo { color: #042F2E; }
+.fc .palavra {
+  width: 100%; height: 64px; line-height: 64px; text-align: center;
+  font-size: 50px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap;
+}
+.fc.frente .palavra { color: var(--quase-preto); }
+.fc.verso .palavra { color: #042F2E; }
+.virar { position: absolute; left: 650px; top: 772px; width: 40px; height: 40px; }
+
+/* Chat */
+.chat {
+  position: absolute; left: 416px; top: 596px; width: 504px; height: 282px;
+  display: flex; flex-direction: column; justify-content: flex-start; gap: 0.45em;
+  font-size: 30px;
+}
+.balao {
+  max-width: 430px; padding: 0.42em 0.72em; border-radius: 0.85em;
+  font-size: 1em; font-weight: 700; line-height: 1.22; letter-spacing: -0.01em;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25);
+}
+.chat .balao:first-child { margin-top: auto; }
+.balao.usuario { align-self: flex-end; background: var(--verde-agua); color: #042F2E; border-bottom-right-radius: 8px; }
+.balao.ia { align-self: flex-start; background: #fff; color: var(--quase-preto); border-bottom-left-radius: 8px; }
+.balao .quem { display: block; font-size: 0.62em; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.6; margin-bottom: 2px; }
+
+/* Destaques */
+.destaque {
+  position: absolute; left: 416px; width: 504px; height: 78px; border-radius: 39px;
+  display: flex; align-items: center; padding: 0 26px;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.25); color: var(--quase-preto);
+}
+.destaque.d1 { top: 895px; background: var(--amarelo); }
+.destaque.d2 { top: 993px; background: var(--rosa); }
+.destaque svg { flex: 0 0 34px; }
+.destaque .txt {
+  margin-left: 16px; flex: 1; min-width: 0; height: 60px; line-height: 60px;
+  font-size: 38px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap;
+}
+
+/* Rodapé */
+.rodape { position: absolute; left: 90px; width: 830px; text-align: center; white-space: nowrap; }
+.idiomas { top: 1302px; height: 54px; line-height: 54px; font-size: 40px; font-weight: 700; color: #BFDBFE; letter-spacing: -0.01em; }
+.gratis { top: 1364px; height: 70px; line-height: 70px; font-size: 52px; font-weight: 800; letter-spacing: -0.03em; }
+.gratis b { color: var(--amarelo); font-weight: 800; }
+.badge { position: absolute; top: 1454px; left: 348px; width: 314px; }
+.badge-css {
+  position: absolute; top: 1454px; left: 349px; width: 312px; height: 93px;
+  background: #000; border: 2px solid #A6A6A6; border-radius: 12px;
+  display: flex; align-items: center; padding: 0 18px; gap: 14px; color: #fff;
+}
+.badge-css > div { white-space: nowrap; }
+.badge-css .t1 { font-size: 18px; font-weight: 600; letter-spacing: 0.02em; line-height: 22px; }
+.badge-css .t2 { font-size: 35px; font-weight: 600; letter-spacing: -0.02em; line-height: 40px; }
+</style>
+</head>
+<body>
+<img class="logo" src="{{ assets }}/logo.png">
+<div class="titulo titulo-ws" data-fit data-fit-min="50">
+  <div>{{ titulo1_html|safe }}</div>
+  <div class="l2">{{ titulo2_html|safe }}</div>
+</div>
+
+{% if tela_print %}
+<div class="phone-moldura"><img src="{{ tela_print }}"></div>
+{% else %}
+<img class="phone-img" src="{{ assets }}/phone_treino.png">
+{% endif %}
+
+{% if c.banner3.visual == 'chat' %}
+<div class="chat" data-fit data-fit-min="16">
+  {% for m in c.banner3.chat %}
+  <div class="balao {{ 'usuario' if m.autor == 'usuario' else 'ia' }}"><span class="quem">{{ t.chat_voce if m.autor == 'usuario' else t.chat_ia }}</span>{{ m.texto }}</div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="fc frente">
+  <div class="rotulo">{{ t.frente }}</div>
+  <div class="palavra" data-fit data-fit-min="24">{{ c.banner3.flashcard.frente }}</div>
+</div>
+<svg class="virar" viewBox="0 0 24 24" fill="none" stroke="{{ cores.verde_agua }}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>
+</svg>
+<div class="fc verso">
+  <div class="rotulo">{{ t.verso }}</div>
+  <div class="palavra" data-fit data-fit-min="24">{{ c.banner3.flashcard.verso }}</div>
+</div>
+{% endif %}
+
+{% for d in c.banner3.destaques %}
+<div class="destaque {{ 'd1' if loop.index == 1 else 'd2' }}">
+  {% if d.icone == 'mic' %}
+  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1C1917" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/></svg>
+  {% else %}
+  <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#1C1917" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+  {% endif %}
+  <div class="txt" data-fit data-fit-min="22">{{ d.texto }}</div>
+</div>
+{% endfor %}
+
+<div class="rodape idiomas" data-fit data-fit-min="26">{{ t.linha_idiomas }}</div>
+<div class="rodape gratis" data-fit data-fit-min="32">{{ gratis_html|safe }}</div>
+{% if badge %}
+<img class="badge" src="{{ badge }}">
+{% else %}
+<div class="badge-css">
+  <svg width="54" height="58" viewBox="0 0 54 58"><path d="M3 2 L31 29 L3 56 Z" fill="#00D7FE"/><path d="M3 2 L40 22 L31 29 Z" fill="#00F076"/><path d="M3 56 L40 36 L31 29 Z" fill="#FF3A44"/><path d="M40 22 L51 29 L40 36 L31 29 Z" fill="#FFD109"/></svg>
+  <div><div class="t1">{{ t.badge_topo }}</div><div class="t2">Google Play</div></div>
+</div>
+{% endif %}
+<script>{{ fit_js|safe }}</script>
+</body>
+</html>

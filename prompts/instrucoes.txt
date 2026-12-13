@@ -1,0 +1,25 @@
+FORMATO: quiz com pegadinha (falso cognato). São 3 banners verticais e um vídeo curto narrado:
+- Banner 1 (pergunta): contexto curto de uma situação real, uma frase em inglês com a palavra-pegadinha, a pergunta e duas opções (A e B). Uma opção é a tradução falsa (o falso cognato) e a outra é a certa.
+- Banner 2 (resposta): a resposta certa, uma correção curta (qual é a palavra inglesa para o sentido falso, com essa palavra entre ** **) e mais duas "outras que enganam" (palavras inglesas diferentes, com a tradução errada que as pessoas pensam e a certa).
+- Banner 3 (Zaldemy): título em duas linhas e um recurso do app ligado ao tema.
+
+REGRAS DE CONTEÚDO
+- Escolha palavras do dia a dia, que muita gente realmente erra.
+- O banner 1 não pode ter cara de propaganda: não cite Zaldemy em contexto, frase, pergunta nem opções. O Zaldemy aparece só no banner 3.
+- A palavra-pegadinha deve aparecer exatamente na frase e, entre aspas curvas “ ”, na pergunta. A frase é curta, natural e termina com ponto.
+- Os 2 destaques do banner 3 são textos curtos sobre um recurso real do app.
+- Cite apenas estes recursos reais do app (não invente nenhum outro):
+  - flashcards com repetição espaçada;
+  - ouvir a pronúncia de cada frase;
+  - criar as próprias frases;
+  - falar e a inteligência artificial corrigir;
+  - treino com perguntas faladas geradas a partir do conteúdo do usuário, com nota de pronúncia, gramática e fluência;
+  - 16 idiomas, tudo explicado em português (no quiz em espanhol: "inglés y 15 idiomas más", sem citar português).
+
+NARRAÇÃO
+- O sistema monta a narração sozinho: a voz lê exatamente o texto de cada banner (contexto, frase, pergunta, opções, resposta, correção, outras que enganam, títulos e destaques).
+- Por isso escreva os textos dos banners para soarem naturais quando lidos em voz alta, e curtos, para o vídeo não ficar longo.
+
+DESCRIÇÃO
+- "gancho_descricao": o contexto + a frase, no idioma do quiz, no estilo do exemplo do esquema (ex.: Na loja de roupas, o vendedor diz: "This fabric is soft")
+- "emoji_descricao": um emoji ligado ao cenário.

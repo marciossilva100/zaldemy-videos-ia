@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="{{ lang_html }}">
+<head>
+<meta charset="utf-8">
+<style>
+{{ css_base|safe }}
+body { background: {{ p2.base }}; }
+.c-claro { left: -300px; top: -260px; background: {{ p2.claro }}; }
+.c-escuro { left: 600px; top: 1441px; background: {{ p2.escuro }}; }
+.resposta {
+  position: absolute; left: 90px; top: 254px; width: 830px; height: 104px; line-height: 104px;
+  font-size: 80px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap;
+}
+.resposta .valor { color: var(--amarelo); }
+.correcao {
+  position: absolute; left: 90px; top: 370px; width: 830px; height: 110px;
+  font-size: 40px; font-weight: 600; letter-spacing: 0; line-height: 54px;
+  color: {{ p2.suave }};
+}
+.correcao b { font-weight: 800; color: #fff; }
+.etiqueta { top: 765px; color: {{ p2.etiqueta }}; }
+.outra { height: 136px; padding: 0 32px 0 34px; justify-content: space-between; }
+.o1 { top: 858px; }
+.o2 { top: 1019px; }
+.en {
+  flex: 1 1 auto; min-width: 0; height: 80px; line-height: 80px;
+  font-size: 62px; font-weight: 800; letter-spacing: -0.02em; color: #111827; white-space: nowrap;
+}
+.lado { flex: 0 0 auto; max-width: 430px; display: flex; flex-direction: column; align-items: flex-end; }
+.errado {
+  max-width: 430px; height: 40px; line-height: 40px; text-align: right;
+  font-size: 31px; font-weight: 800; color: #DC2626; white-space: nowrap; letter-spacing: -0.01em;
+}
+.errado .riscado { text-decoration: line-through; text-decoration-thickness: 3px; }
+.certo {
+  max-width: 430px; height: 54px; line-height: 54px; text-align: right;
+  font-size: 43px; font-weight: 800; color: #16A34A; white-space: nowrap; letter-spacing: -0.01em;
+}
+.icone { display: inline-block; vertical-align: middle; position: relative; top: -2px; margin-right: 2px; }
+.salve {
+  position: absolute; left: 90px; top: 1490px; width: 830px; height: 86px; line-height: 86px;
+  font-size: 58px; font-weight: 800; letter-spacing: -0.01em; white-space: nowrap;
+}
+</style>
+</head>
+<body>
+<div class="circulo c-claro"></div>
+<div class="circulo c-escuro"></div>
+
+<div class="resposta" data-fit data-fit-min="44">{{ resposta_html|safe }}</div>
+<div class="correcao" data-fit data-fit-min="26">{{ correcao_html|safe }}</div>
+
+<div class="etiqueta">{{ t.outras_label }}</div>
+{% for o in c.outras %}
+<div class="card outra {{ 'o1 inc-esq' if loop.index == 1 else 'o2 inc-dir' }}">
+  <div class="en" data-fit data-fit-min="30">{{ o.en }}</div>
+  <div class="lado">
+    <div class="errado" data-fit data-fit-min="18"><svg class="icone" width="24" height="24" viewBox="0 0 24 24"><path d="M4 4 L20 20 M20 4 L4 20" stroke="#DC2626" stroke-width="3.6" stroke-linecap="round"/></svg> <span class="riscado">{{ o.errado }}</span></div>
+    <div class="certo" data-fit data-fit-min="22"><svg class="icone" width="36" height="36" viewBox="0 0 24 24"><path d="M3 12.5 L9.5 19 L21 6" fill="none" stroke="#16A34A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg> {{ o.certo }}</div>
+  </div>
+</div>
+{% endfor %}
+
+<div class="salve" data-fit="w" data-fit-min="36">{{ salve_html|safe }}</div>
+<script>{{ fit_js|safe }}</script>
+</body>
+</html>
