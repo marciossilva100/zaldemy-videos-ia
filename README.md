@@ -1,5 +1,7 @@
 # Zaldemy: vídeos curtos diários com IA
 
+*[English version](README.en.md)*
+
 Sistema em Python que, todos os dias, cria um quiz de inglês sobre falsos cognatos com IA. Ele desenha os banners, narra com voz sintética (o inglês é gravado em inglês e conferido por reconhecimento de fala), monta os vídeos, pede aprovação pelo Telegram e publica no **TikTok, Facebook, Instagram e YouTube Shorts**, em português e em espanhol.
 
 Desenvolvido com IA generativa (Claude Code) como ferramenta de programação. A arquitetura, as regras de negócio, os prompts e a validação com testes reais em produção são meus.

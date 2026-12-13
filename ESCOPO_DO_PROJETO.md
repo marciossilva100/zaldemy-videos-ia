@@ -89,7 +89,7 @@ tiktok/
   aprovacao.py          → fluxo de aprovação pelo Telegram
   telegram_bot.py       → envio de mensagens e vídeos
   tiktok_poster.py      → robô do TikTok
-  humano.py             → comportamento humano (pausas, digitação) e validação de links
+  humano.py             → utilitários do navegador (pausas entre etapas, digitação da legenda) e validação de links
 facebook/
   facebook_reels.py     → robô do Facebook/Instagram pelo navegador
   meta_api.py           → publicação e conferência pela Graph API
@@ -119,7 +119,7 @@ logs/, output/          → registros e conteúdo gerado por dia
 
 ### 5.2 Publicação (tarefa "Zaldemy TikTok")
 
-1. O Agendador roda `run_daily.py` no horário escolhido, com até 15 minutos de variação aleatória para não ser sempre no mesmo minuto.
+1. O Agendador roda `run_daily.py` no horário escolhido, com uma variação de até 15 minutos no horário de início.
 2. Só publica se o vídeo do dia foi **aprovado** no Telegram. Se você aprovar depois do horário, publica na hora da aprovação.
 3. Ordem: **TikTok → Facebook → Instagram → YouTube**, com intervalo aleatório de 3 a 7 minutos entre as redes.
 4. Ao final, um **resumo no Telegram**: ✔ publicado ou ✖ motivo, por rede.
@@ -159,7 +159,7 @@ A voz em português lia palavras inglesas com sotaque brasileiro: "data" saía c
 
 ### TikTok (navegador)
 - Chrome com **perfil próprio do robô** (login feito uma vez).
-- Envia o vídeo, **digita** a legenda (não cola), liga o rótulo "Conteúdo gerado por IA" e publica.
+- Envia o vídeo, preenche a legenda, liga o rótulo "Conteúdo gerado por IA" e publica.
 - Confere a publicação pela lista de vídeos e pela descrição.
 
 ### Facebook (navegador)
@@ -190,7 +190,7 @@ A voz em português lia palavras inglesas com sotaque brasileiro: "data" saía c
 - **Validação de links:** a legenda só pode ter links permitidos (Google Play do Zaldemy, zaldemy.com).
 - **Rótulo de IA** nas redes, sem bloquear a publicação se a opção não aparecer.
 - **Segredos** só em `.env` e `secrets/`, fora do Git e nunca escritos nos logs (os tokens são mascarados nas mensagens de erro).
-- **Comportamento humano no navegador:** pausas aleatórias, digitação em vez de colar, horário variável e intervalo entre redes.
+- **Publicação pelo navegador com intervalos entre as redes:** pausas entre as etapas e alguns minutos entre uma rede e outra.
 - **Modo teste (`--dry-run`)** em todas as redes.
 - **Trava de execução** para dois processos não publicarem ao mesmo tempo.
 - **Logs e capturas de tela** de cada execução em `logs/`.

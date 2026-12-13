@@ -7,7 +7,7 @@ $horario = if ($linha) { $linha.Matches[0].Groups[1].Value } else { '12:00' }
 $bat = Join-Path $pasta 'publicar.bat'
 
 $acao = New-ScheduledTaskAction -Execute 'cmd.exe' -Argument "/c `"`"$bat`"`"" -WorkingDirectory $raiz
-# RandomDelay: comeca de 0 a 15 min depois do horario (nao publica todo dia no mesmo minuto).
+# RandomDelay: o inicio varia aleatoriamente de 0 a 15 min depois do horario configurado.
 $gatilho = New-ScheduledTaskTrigger -Daily -At $horario -RandomDelay (New-TimeSpan -Minutes 15)
 # StartWhenAvailable: se o PC estava desligado no horario, roda assim que ligar.
 # WakeToRun: se o PC estiver em suspensao, acorda para rodar.

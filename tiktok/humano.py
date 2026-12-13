@@ -1,7 +1,7 @@
 """Coisas comuns aos robôs de navegador (TikTok e Meta) e à API:
 - conferência da legenda (sem domínios/URLs externos);
-- Chrome sem as marcas de automação;
-- pausas e digitação com ritmo de pessoa.
+- argumentos do Chrome (idioma; desliga o aviso e o sinalizador de automação do Playwright);
+- pausas aleatórias entre etapas e digitação caractere a caractere.
 """
 from __future__ import annotations
 
@@ -12,7 +12,8 @@ import time
 
 log = logging.getLogger("tiktok")
 
-# Chrome do robô: janela visível, perfil persistente, sem "Chrome está sendo controlado por software automatizado".
+# Chrome do robô: janela visível, perfil persistente. Remove a flag --enable-automation e desativa o recurso
+# AutomationControlled (tira a barra "controlado por software automatizado" e o navigator.webdriver).
 ARGS_CHROME = ["--lang=pt-BR", "--disable-blink-features=AutomationControlled"]
 IGNORAR_ARGS_CHROME = ["--enable-automation"]
 
@@ -60,7 +61,7 @@ def pausa(minimo: float = 1.5, maximo: float = 4.0, page=None) -> None:
 
 
 def digitar(page, texto: str) -> None:
-    """Digita como gente: um caractere por vez, com atraso variável (Enter para quebrar linha)."""
+    """Digita o texto um caractere por vez, com atraso aleatório entre teclas (Enter para quebrar linha)."""
     for ch in texto:
         if ch == "\n":
             page.keyboard.press("Enter")
