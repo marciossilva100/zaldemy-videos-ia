@@ -1,4 +1,12 @@
-"""Geração do quiz pelo Claude (Claude Code `claude -p` ou API da Anthropic), validação e retentativas."""
+"""Conteúdo do dia pelo Claude (Claude Code `claude -p` ou API da Anthropic), validação e retentativas.
+
+Dois formatos, revezados um por dia (ver `planejar`):
+- "frases": "3 frases em inglês que toda mulher / todo homem deve saber <situação>". Banner 1 = título + frase 1;
+  banner 2 = frases 2 e 3 + chamada para salvar.
+- "metodo": como aprender. Banner 1 = o problema (ex.: "Você esquece o que aprendeu em poucos dias?");
+  banner 2 = "Como funciona" (cartão frente/verso + errou/acertou).
+O banner 3 é sempre a apresentação do Zaldemy (título e uma etiqueta ligados ao tema).
+"""
 from __future__ import annotations
 
 import json
@@ -11,20 +19,30 @@ import tempfile
 from datetime import date
 from pathlib import Path
 
-from .historico import Historico, checar_repeticao, normalizar
+from .historico import Historico, checar_repeticao, limpar_destaque, normalizar, rotulo_do_conteudo
 
 log = logging.getLogger(__name__)
 
 MAX_TENTATIVAS = 4
+FORMATOS = ("frases", "metodo")
+# Ciclo do público no formato "frases" (os vídeos que deram resultado foram para "toda mulher").
+PUBLICOS = ("mulher", "homem", "mulher", "homem", "todos")
+ICONES_PROMO = ("som", "livro", "cartao")
+ICONES_PASSOS = ("erro", "acerto")
+# Quantos temas recentes de cada formato não podem voltar.
+JANELA_TEMAS = {"frases": 20, "metodo": 4}
 
 # Tamanho máximo (em caracteres) de cada campo de texto.
 LIMITES = {
-    "palavra": 24, "cenario": 40, "contexto": 48, "frase": 44, "pergunta": 34,
-    "opcao_a": 20, "opcao_b": 20, "resposta_titulo": 24, "correcao": 70,
-    "outras.en": 14, "outras.errado": 18, "outras.certo": 18,
-    "banner3.titulo_1": 20, "banner3.titulo_2": 20,
-    "flashcard.frente": 12, "flashcard.verso": 12, "chat.texto": 56, "destaques.texto": 22,
-    "gancho_descricao": 140, "emoji_descricao": 8,
+    "frases": {
+        "situacao": 40, "etiqueta": 26, "titulo": 80, "frases.en": 34, "frases.traducao": 34,
+        "frases.dica": 52, "chamada": 44,
+    },
+    "metodo": {
+        "tema": 40, "etiqueta": 26, "titulo": 60, "palavras": 14, "apoio": 40, "conclusao": 44,
+        "como_funciona.titulo": 40, "como_funciona.frente": 22, "como_funciona.verso": 22, "passos.texto": 36,
+    },
+    "comum": {"promo.titulo": 64, "promo.etiqueta": 20, "gancho_descricao": 140, "emoji_descricao": 8},
 }
 
 SISTEMA = (
@@ -33,6 +51,7 @@ SISTEMA = (
 )
 
 PASTA_PROMPTS = Path(__file__).resolve().parent.parent / "prompts"
+PASTA_EXEMPLOS = Path(__file__).resolve().parent.parent / "exemplos"
 
 
 def ler_prompt(nome: str) -> str:
@@ -54,76 +73,104 @@ class LimiteDeUso(ErroProvedor):
     """O plano do Claude atingiu o limite de uso."""
 
 
+# --------------------------------------------------------------------------- plano do dia
+
+def planejar(historico: Historico, idioma: str, dia: date) -> dict:
+    """Formato do dia (reveza com o último vídeo), público (formato "frases") e o que não pode repetir."""
+    ultimo = historico.ultimo_formato(idioma, dia.isoformat())
+    if ultimo in FORMATOS:
+        formato = FORMATOS[(FORMATOS.index(ultimo) + 1) % len(FORMATOS)]
+    else:
+        formato = FORMATOS[dia.toordinal() % len(FORMATOS)]
+    plano = {
+        "formato": formato,
+        "temas_recentes": historico.temas_recentes(idioma, formato, JANELA_TEMAS[formato]),
+        "usadas": historico.palavras_proibidas(idioma),
+    }
+    if formato == "frases":
+        plano["publico"] = PUBLICOS[historico.contar_formato(idioma, "frases", dia.isoformat()) % len(PUBLICOS)]
+    return plano
+
+
 # --------------------------------------------------------------------------- prompt
 
-def montar_prompt(cfg: dict, idioma: str, dia: date, usadas: set[str], cenarios: list[str],
-                  visual: str, correta: str, pedido_extra: str = "") -> str:
+def _regras_frases(t: dict, plano: dict) -> str:
+    alvo = t["publico"][plano["publico"]]
+    return f"""- "formato" = "frases" e "publico" = "{plano['publico']}".
+- "titulo": começa com "3 frases" e fala com "{alvo}" (ex.: "3 frases em inglês que **{alvo}** deve saber no restaurante"). Ponha "{alvo}" entre ** ** (é a parte destacada em amarelo); não use ** em outro lugar do título.
+- "situacao": a situação do vídeo, curta (ex.: "no restaurante", "ao conhecer alguém", "antes de uma entrevista"). Ela aparece no título.
+- "etiqueta": o assunto em 2 a 4 palavras (ex.: "Viagem e segurança", "Restaurante", "Primeiro encontro").
+- "frases": exatamente 3. Cada uma com "en" (a frase em inglês, natural, curta, terminando com pontuação), "traducao" (a tradução) e "dica" (quando ou como usar, frase curta).
+- "chamada": convite curto para salvar, ligado à situação (ex.: "Salve antes da sua próxima viagem.").
+- Só o "en" de cada frase é em inglês. Etiqueta, título, tradução, dica e chamada vão no idioma do vídeo."""
+
+
+def _regras_metodo(t: dict, plano: dict) -> str:
+    return f"""- "formato" = "metodo".
+- "tema": o tema do vídeo, curto (ex.: "esquecer o que estudou", "travar na hora de falar").
+- Banner 1 (o problema): "etiqueta" (2 a 4 palavras, ex.: "Estudo de inglês"), "titulo" (uma pergunta que faz a pessoa se reconhecer, com a parte final entre ** **), "palavras" (exatamente 3 palavras ou expressões curtas em inglês que a pessoa estudou; no banner elas vão sumindo), "apoio" (frase curta que derruba o jeito errado de estudar) e "conclusao" (a virada: o que funciona).
+- Banner 2 ("{t['como_funciona']}"): "como_funciona.titulo" (instrução curta, com uma parte entre ** **), "como_funciona.frente" (uma frase curta no idioma do vídeo, sem aspas) e "como_funciona.verso" (a mesma frase em inglês) do cartão, e "como_funciona.passos" (exatamente 2: o primeiro com "icone": "erro", o segundo com "icone": "acerto"; cada "texto" tem uma pergunta curta e a resposta entre ** **, ex.: "Errou? **Volta amanhã.**").
+- Só "palavras" e "como_funciona.verso" são em inglês. Todo o resto vai no idioma do vídeo."""
+
+
+def montar_prompt(cfg: dict, idioma: str, dia: date, plano: dict, pedido_extra: str = "") -> str:
     """Prompt = instruções editáveis (prompts/*.txt) + regras técnicas fixas que o código confere."""
-    telas = ", ".join(cfg.get("telas_disponiveis", ["treino"]))
-    maxn = cfg.get("narracao_max_caracteres", [400, 400, 400])
-    limites = "\n".join(f"- {k}: até {v} caracteres" for k, v in LIMITES.items())
-    proibidas = ", ".join(sorted(usadas)) or "(nenhuma)"
-    cen = "; ".join(cenarios) or "(nenhum)"
-    inicio_resp = "Respuesta" if idioma == "es" else "Resposta"
+    t = cfg["textos"][idioma]
+    formato = plano["formato"]
+    maxn = cfg.get("narracao_max_caracteres", [420, 420, 260])
+    lim = {**LIMITES[formato], **LIMITES["comum"]}
+    limites = "\n".join(f"- {k}: até {v} caracteres" for k, v in lim.items())
+    proibidas = ", ".join(sorted(plano["usadas"])) or "(nenhuma)"
+    temas = "; ".join(plano["temas_recentes"]) or "(nenhum)"
+    rotulo_tema = "Situações" if formato == "frases" else "Temas"
+    regras = _regras_frases(t, plano) if formato == "frases" else _regras_metodo(t, plano)
+    nome_formato = "FRASES PARA UMA SITUAÇÃO" if formato == "frases" else "COMO APRENDER (MÉTODO)"
     extra = ""
     if pedido_extra and pedido_extra.strip():
-        extra = ("\n\nPEDIDO ESPECIAL PARA ESTE QUIZ (siga, desde que não quebre as regras técnicas):\n"
+        extra = ("\n\nPEDIDO ESPECIAL PARA ESTE VÍDEO (siga, desde que não quebre as regras técnicas):\n"
                  + pedido_extra.strip())
-    return f"""Crie o quiz de inglês do dia {dia.isoformat()} para TikTok, Reels e Facebook do app Zaldemy.
+    return f"""Crie o conteúdo do vídeo do dia {dia.isoformat()} para TikTok, Reels, Facebook e YouTube Shorts do app Zaldemy.
+O formato DESTE vídeo é: {nome_formato} ("{formato}").
 
 {ler_prompt("idioma_" + idioma)}
 
 {ler_prompt("instrucoes")}{extra}
 
 REGRAS TÉCNICAS (obrigatórias; o sistema confere cada uma)
-- A opção correta DESTE quiz é a letra {correta}. Coloque a tradução certa em opcao_{correta.lower()} e o falso cognato na outra. "correta" = "{correta}".
-- O "visual" do banner 3 DESTE quiz é "{visual}".
-  - "flashcard": preencha flashcard.frente com a palavra em inglês e flashcard.verso com a tradução certa; "chat" = [].
-  - "chat": 2 ou 3 balões curtos de conversa entre o usuário e a IA do app sobre o tema, cada um {{"autor": "usuario" | "ia", "texto": "..."}}; o primeiro é do usuário. Deixe flashcard com frente e verso vazios.
-- "destaques": exatamente 2, cada um com "icone" ("som" = alto-falante ou "mic" = microfone) e "texto".
-- "tela": escolha uma destas, conforme o recurso mostrado: {telas}.
-- A palavra ("palavra") aparece exatamente na "frase" e também na "pergunta". Não cite Zaldemy no banner 1.
-- "narracao": mande uma lista vazia ([]). O sistema monta a narração lendo em voz alta exatamente o texto de cada banner (contexto, frase, pergunta, opções, resposta, correção, outras, títulos e destaques). Por isso todos esses textos precisam soar naturais quando lidos em voz alta.
-- Nunca escreva "IA" na narração.
-- Na "correcao", toda palavra inglesa vai entre ** ** e nenhuma palavra portuguesa vai entre ** ** (a voz lê em inglês o que está em negrito). Fora da "frase", da "pergunta", da "correcao" e das "outras", não use palavras em inglês (contexto, opções, resposta, títulos e destaques são só em português).
+{regras}
+- "promo" (banner 3, apresentação do Zaldemy): "promo.titulo" com 2 ou 3 linhas curtas ligadas ao tema do vídeo, com a parte final entre ** ** (ex.: "Na hora do aperto, a frase tem que **sair natural.**"); "promo.etiqueta" com "icone" ("som" = alto-falante, "livro" = caderno, "cartao" = flashcard) e "texto" curto sobre um recurso real do app ligado ao tema (ex.: "Ouça a pronúncia", "Suas frases").
+- Não cite Zaldemy nos banners 1 e 2 nem no promo.titulo (o logo já aparece).
+- Use ** ** só onde foi pedido.
+- "narracao": mande uma lista vazia ([]). O sistema monta a narração lendo em voz alta o texto dos banners. Por isso tudo precisa soar natural quando lido em voz alta. Narração máxima por banner: {maxn[0]}, {maxn[1]} e {maxn[2]} caracteres.
+- "gancho_descricao": primeira linha da legenda, no idioma do vídeo, sem ** (pode ser o título). "emoji_descricao": um emoji ligado ao tema.
 
 SEM REPETIÇÃO
-- Palavras inglesas PROIBIDAS (já usadas; não podem ser a palavra principal nem as "outras"): {proibidas}
-- Cenários usados recentemente (escolha um diferente): {cen}
-- As 3 palavras inglesas do quiz (palavra + 2 outras) precisam ser diferentes entre si.
+- Frases e palavras em inglês PROIBIDAS (já usadas): {proibidas}
+- {rotulo_tema} usados recentemente (escolha um diferente): {temas}
+- As frases em inglês do vídeo precisam ser diferentes entre si.
 
 TAMANHOS MÁXIMOS
 {limites}
 
-Responda só com o JSON, exatamente neste esquema (o exemplo é ilustrativo, NÃO reutilize as palavras dele):
-{exemplo_json(idioma, visual)}"""
+Responda só com o JSON, exatamente neste esquema (o exemplo é ilustrativo: NÃO repita o tema nem as frases dele):
+{exemplo_json(idioma, formato)}"""
 
 
-def exemplo_json(idioma: str, visual: str) -> str:
-    """Exemplo do esquema no idioma do quiz (exemplos/fabric_<idioma>.json). O visual pedido vem nas regras."""
-    pasta = Path(__file__).resolve().parent.parent / "exemplos"
-    arq = pasta / f"fabric_{idioma}.json"
+def exemplo_json(idioma: str, formato: str) -> str:
+    """Exemplo do esquema no idioma e no formato do vídeo (exemplos/<formato>_<idioma>.json)."""
+    arq = PASTA_EXEMPLOS / f"{formato}_{idioma}.json"
     if not arq.exists():
-        arq = pasta / "fabric_pt.json"
+        arq = PASTA_EXEMPLOS / f"{formato}_pt.json"
     c = json.loads(arq.read_text(encoding="utf-8"))
     c["narracao"] = []  # a narração é montada pelo sistema
     return json.dumps(c, ensure_ascii=False, indent=2)
 
 
-# --------------------------------------------------------------------------- validação
-
-def _texto(c: dict, caminho: str):
-    atual = c
-    for parte in caminho.split("."):
-        if not isinstance(atual, dict):
-            return None
-        atual = atual.get(parte)
-    return atual
-
+# --------------------------------------------------------------------------- narração
 
 FALA = {
-    "pt": {"ou": "ou", "nao_e": "não é", "e": "é", "ia": "inteligência artificial"},
-    "es": {"ou": "o", "nao_e": "no es", "e": "es", "ia": "inteligencia artificial"},
+    "pt": {"ia": "inteligência artificial"},
+    "es": {"ia": "inteligencia artificial"},
 }
 
 
@@ -153,18 +200,7 @@ def finais(cfg: dict, idioma: str) -> dict[str, dict]:
     return cfg["textos"][idioma]["finais"]
 
 
-def palavras_inglesas_soltas(c: dict) -> list[str]:
-    """Palavras inglesas que a voz lê no meio de frases em português (gravadas em inglês)."""
-    ws = [c.get("palavra", "")]
-    ws += [o.get("en", "") for o in c.get("outras", []) or [] if isinstance(o, dict)]
-    ws += re.findall(r"\*\*(.+?)\*\*", c.get("correcao", "") or "")
-    vistas, saida = set(), []
-    for w in ws:
-        w = str(w or "").strip()
-        if w and w.lower() not in vistas:
-            vistas.add(w.lower())
-            saida.append(w)
-    return saida
+PAUSA_LONGA = "‖"  # na narração: a voz para um instante aqui (ver tts.sintetizar_narracao)
 
 
 def _en(texto: str) -> str:
@@ -176,178 +212,215 @@ def _en(texto: str) -> str:
 def montar_narracao(c: dict, cfg: dict, idioma: str) -> None:
     """A narração lê o que está escrito em cada banner (nada de resumo).
 
-    Banner 1: etiqueta, contexto, frase, pergunta, opções e o convite para comentar.
-    Banner 2: resposta, correção, as outras que enganam e o "salve".
-    Banner 3: título, destaques e linha dos idiomas. O final ("Procure Zaldemy no Google Play",
-    "Link na bio", "Link na descrição") muda por rede e é juntado depois (ver tts.gerar_falas).
-    Ficam de fora só os enfeites: emojis, o cartão FRENTE/VERSO e as conversas de exemplo.
+    "frases": título e frase 1 / frases 2 e 3 e a chamada (cada frase: número, inglês, tradução e dica).
+    "metodo": título, apoio e conclusão / "Como funciona", título, frente e verso do cartão e os 2 passos.
+    Banner 3: título e as duas etiquetas. O final ("Grátis. Procure Zaldemy no Google Play", "Link na bio"...)
+    muda por rede e é juntado depois (ver tts.gerar_falas).
+    Ficam de fora só os enfeites: etiquetas de assunto e as palavras que somem no formato "metodo".
     """
     t = cfg["textos"][idioma]
-    f = FALA.get(idioma, FALA["pt"])
-    falar = lambda x: texto_falado(x, idioma)  # noqa: E731
-    b3 = c.get("banner3") if isinstance(c.get("banner3"), dict) else {}
-    palavra = (c.get("palavra") or "").strip()
-    pergunta = falar(c.get("pergunta", ""))
-    if palavra:  # na pergunta (em português) a palavra inglesa é lida em inglês
-        pergunta = re.sub(r"(?<!\w)" + re.escape(palavra) + r"(?!\w)", lambda m: _en(m.group(0)),
-                          pergunta, flags=re.IGNORECASE)
-    correcao = re.sub(r"\*\*(.+?)\*\*", lambda m: _en(m.group(1)), c.get("correcao", "") or "")
+    falar = lambda x: _frase(texto_falado(x, idioma))  # noqa: E731
+    promo = c.get("promo") if isinstance(c.get("promo"), dict) else {}
+    etq = promo.get("etiqueta") if isinstance(promo.get("etiqueta"), dict) else {}
+    n3 = [falar(promo.get("titulo", "")), falar(etq.get("texto", "")), falar(t["promo_etiqueta2"])]
 
-    etiqueta = falar(t["etiqueta_quiz"]).rstrip(".!")
-    n1 = [("¡" if idioma == "es" else "") + etiqueta + "!", falar(c.get("contexto", "")),
-          _en(_frase(falar(c.get("frase", "")))), _frase(pergunta),
-          f"A: {falar(c.get('opcao_a', ''))}. {f['ou'].capitalize()} B: {falar(c.get('opcao_b', ''))}?",
-          _frase(falar(t["comente_ab"]))]
+    if c.get("formato") == "metodo":
+        cf = c.get("como_funciona") if isinstance(c.get("como_funciona"), dict) else {}
+        n1 = [falar(c.get("titulo", "")), falar(c.get("apoio", "")), falar(c.get("conclusao", ""))]
+        n2 = [falar(t["como_funciona"]), falar(cf.get("titulo", "")),
+              f"{t['frente'].capitalize()}: {falar(cf.get('frente', ''))}",
+              f"{t['verso'].capitalize()}: {_en(falar(cf.get('verso', '')))}"]
+        for passo in cf.get("passos", []) or []:
+            texto = passo.get("texto", "") if isinstance(passo, dict) else str(passo)
+            pergunta, _, resposta = texto.partition("**")
+            if pergunta.strip() and resposta.strip():  # "Errou?" (pausa) "Volta amanhã."
+                n2.append(f"{falar(pergunta)} {PAUSA_LONGA} {falar(resposta)}")
+            else:
+                n2.append(falar(texto))
+    else:
+        nums = t["numeros"]
+        frases = [f for f in c.get("frases", []) or [] if isinstance(f, dict)]
 
-    resposta = falar(c.get("resposta_titulo", ""))
-    resposta = re.sub(r"^([AB])\)\s*", r"\1, ", resposta)
-    n2 = [falar(t["resposta_label"]) + " " + _frase(resposta), _frase(falar(correcao))]
-    outras = [o for o in c.get("outras", []) or [] if isinstance(o, dict)]
-    if outras:
-        n2.append(falar(t["outras_label"]))
-        for o in outras:
-            n2.append(f"{_en(falar(o.get('en', '')))} {f['nao_e']} {falar(o.get('errado', '')).lower()}, "
-                      f"{f['e']} {_frase(falar(o.get('certo', '')).lower())}")
-    n2.append(_frase(falar(t["salve"])))
+        def item(i: int) -> list[str]:
+            if i >= len(frases):
+                return []
+            f = frases[i]
+            return [f"{nums[i]}: {_en(falar(f.get('en', '')))}", falar(f.get("traducao", "")),
+                    falar(f.get("dica", ""))]
 
-    n3 = [_frase(falar(b3.get("titulo_1", ""))), _frase(falar(b3.get("titulo_2", "")))]
-    for d in b3.get("destaques", []) or []:
-        texto = d.get("texto", "") if isinstance(d, dict) else str(d)
-        n3.append(_frase(falar(texto)))
-    n3.append(_frase(falar(t["linha_idiomas"])))
+        n1 = [falar(c.get("titulo", ""))] + item(0)
+        n2 = item(1) + item(2) + [falar(c.get("chamada", ""))]
 
-    c["narracao"] = [" ".join(p for p in partes if p) for partes in (n1, n2, n3)]
+    c["narracao"] = [_marcar_emprestimos(" ".join(p for p in partes if p.strip(" ."))) for partes in (n1, n2, n3)]
 
 
-# Nome antigo, mantido para quem ainda chama.
-narracao_do_banner3 = montar_narracao
+# Palavras inglesas usadas no meio do português/espanhol: também são gravadas com a voz em inglês.
+EMPRESTIMOS_INGLES = re.compile(r"(?<![\w⟦])(flashcards?|feedback|app)(?![\w⟧])", re.IGNORECASE)
+
+
+def _marcar_emprestimos(texto: str) -> str:
+    """Marca com ⟦ ⟧ as palavras de EMPRESTIMOS_INGLES que estão fora de um trecho já marcado."""
+    partes = re.split(r"(⟦[^⟧]*⟧)", texto)
+    return "".join(p if p.startswith("⟦") else EMPRESTIMOS_INGLES.sub(lambda m: _en(m.group(1)), p) for p in partes)
+
+
+# --------------------------------------------------------------------------- validação
+
+def _texto(c: dict, caminho: str):
+    atual = c
+    for parte in caminho.split("."):
+        if not isinstance(atual, dict):
+            return None
+        atual = atual.get(parte)
+    return atual
 
 
 def textos_dos_banners(c: dict) -> list[str]:
-    b3 = c.get("banner3") or {}
-    textos = [c.get(k, "") for k in ("contexto", "frase", "pergunta", "opcao_a", "opcao_b", "resposta_titulo", "correcao")]
-    for o in c.get("outras") or []:
-        textos += [o.get("en", ""), o.get("errado", ""), o.get("certo", "")]
-    textos += [b3.get("titulo_1", ""), b3.get("titulo_2", "")]
-    fc = b3.get("flashcard") or {}
-    textos += [fc.get("frente", ""), fc.get("verso", "")]
-    textos += [m.get("texto", "") for m in b3.get("chat") or [] if isinstance(m, dict)]
-    textos += [d.get("texto", "") for d in b3.get("destaques") or [] if isinstance(d, dict)]
-    return [t for t in textos if isinstance(t, str)]
+    """Todos os textos que aparecem nos banners."""
+    textos = [c.get("etiqueta", ""), c.get("titulo", ""), c.get("chamada", ""), c.get("apoio", ""),
+              c.get("conclusao", "")]
+    for f in c.get("frases") or []:
+        if isinstance(f, dict):
+            textos += [f.get("en", ""), f.get("traducao", ""), f.get("dica", "")]
+    textos += [p for p in c.get("palavras") or [] if isinstance(p, str)]
+    cf = c.get("como_funciona") if isinstance(c.get("como_funciona"), dict) else {}
+    textos += [cf.get("titulo", ""), cf.get("frente", ""), cf.get("verso", "")]
+    textos += [p.get("texto", "") for p in cf.get("passos") or [] if isinstance(p, dict)]
+    promo = c.get("promo") if isinstance(c.get("promo"), dict) else {}
+    textos.append(promo.get("titulo", ""))
+    if isinstance(promo.get("etiqueta"), dict):
+        textos.append(promo["etiqueta"].get("texto", ""))
+    return [t for t in textos if isinstance(t, str) and t]
 
 
-def validar(c: dict, idioma: str, cfg: dict, correta_esperada: str | None = None,
-            visual_esperado: str | None = None) -> list[str]:
-    """Retorna a lista de erros do quiz (vazia se estiver válido)."""
-    erros: list[str] = []
+def _checar_texto(erros: list[str], c: dict, caminho: str, limite: int, nome: str | None = None) -> str | None:
+    v = _texto(c, caminho)
+    nome = nome or caminho
+    if not isinstance(v, str) or not v.strip():
+        erros.append(f"Campo obrigatório ausente ou vazio: {nome}")
+        return None
+    if len(v) > limite:
+        erros.append(f"'{nome}' tem {len(v)} caracteres; o máximo é {limite}.")
+    return v
+
+
+def _um_destaque(erros: list[str], texto: str | None, nome: str) -> None:
+    if texto is not None and (texto.count("**") != 2 or not re.search(r"\*\*\S.*?\*\*", texto)):
+        erros.append(f"'{nome}' precisa de exatamente uma parte entre ** ** (o destaque colorido).")
+
+
+def _sem_destaque(erros: list[str], texto: str | None, nome: str) -> None:
+    if texto and "**" in texto:
+        erros.append(f"'{nome}' não pode ter ** **.")
+
+
+def validar(c: dict, idioma: str, cfg: dict, formato_esperado: str | None = None,
+            publico_esperado: str | None = None) -> list[str]:
+    """Retorna a lista de erros do conteúdo (vazia se estiver válido)."""
     if not isinstance(c, dict):
         return ["A resposta não é um objeto JSON."]
+    erros: list[str] = []
+    t = cfg["textos"][idioma]
+    formato = c.get("formato")
+    if formato not in FORMATOS:
+        return [f"'formato' deve ser um destes: {', '.join(FORMATOS)}."]
+    if formato_esperado and formato != formato_esperado:
+        return [f"O formato deste vídeo deve ser \"{formato_esperado}\"."]
+    lim = LIMITES[formato]
 
-    obrigatorios = ["palavra", "cenario", "contexto", "frase", "pergunta", "opcao_a", "opcao_b", "correta",
-                    "resposta_titulo", "correcao", "gancho_descricao", "emoji_descricao"]
-    for campo in obrigatorios:
-        if not isinstance(c.get(campo), str) or not c.get(campo).strip():
-            erros.append(f"Campo obrigatório ausente ou vazio: {campo}")
-    if erros:
-        return erros
+    etiqueta = _checar_texto(erros, c, "etiqueta", lim["etiqueta"])
+    _sem_destaque(erros, etiqueta, "etiqueta")
+    titulo = _checar_texto(erros, c, "titulo", lim["titulo"])
+    _um_destaque(erros, titulo, "titulo")
 
-    for campo in ("palavra", "cenario", "contexto", "frase", "pergunta", "opcao_a", "opcao_b",
-                  "resposta_titulo", "correcao", "gancho_descricao", "emoji_descricao"):
-        if len(c[campo]) > LIMITES[campo]:
-            erros.append(f"'{campo}' tem {len(c[campo])} caracteres; o máximo é {LIMITES[campo]}.")
-
-    correta = c["correta"].strip().upper()
-    if correta not in ("A", "B"):
-        erros.append("'correta' deve ser \"A\" ou \"B\".")
-    elif correta_esperada and correta != correta_esperada:
-        erros.append(f"A opção correta deste quiz deve ser a letra {correta_esperada}.")
-    if not c["resposta_titulo"].strip().upper().startswith(f"{correta})"):
-        erros.append(f"'resposta_titulo' deve começar com \"{correta})\".")
-
-    palavra = c["palavra"].strip()
-    if not re.search(r"(?<!\w)" + re.escape(palavra) + r"(?!\w)", c["frase"], re.IGNORECASE):
-        erros.append(f"A palavra '{palavra}' precisa aparecer exatamente na 'frase'.")
-    if palavra.lower() not in c["pergunta"].lower():
-        erros.append(f"A palavra '{palavra}' precisa aparecer na 'pergunta'.")
-
-    outras = c.get("outras")
-    if not isinstance(outras, list) or len(outras) != 2:
-        erros.append("'outras' deve ter exatamente 2 itens.")
-    else:
-        for i, o in enumerate(outras):
-            if not isinstance(o, dict):
-                erros.append(f"outras[{i}] deve ser um objeto.")
-                continue
-            for k in ("en", "errado", "certo"):
-                v = o.get(k)
-                if not isinstance(v, str) or not v.strip():
-                    erros.append(f"outras[{i}].{k} está vazio.")
-                elif len(v) > LIMITES[f"outras.{k}"]:
-                    erros.append(f"outras[{i}].{k} tem {len(v)} caracteres; o máximo é {LIMITES['outras.' + k]}.")
-
-    b3 = c.get("banner3")
-    if not isinstance(b3, dict):
-        erros.append("'banner3' ausente.")
-    else:
-        visual = b3.get("visual")
-        if visual not in ("flashcard", "chat"):
-            erros.append("banner3.visual deve ser \"flashcard\" ou \"chat\".")
-        elif visual_esperado and visual != visual_esperado:
-            erros.append(f"banner3.visual deste quiz deve ser \"{visual_esperado}\".")
-        for k in ("titulo_1", "titulo_2"):
-            v = b3.get(k)
-            if not isinstance(v, str) or not v.strip():
-                erros.append(f"banner3.{k} está vazio.")
-            elif len(v) > LIMITES[f"banner3.{k}"]:
-                erros.append(f"banner3.{k} tem {len(v)} caracteres; o máximo é {LIMITES['banner3.' + k]}.")
-        if visual == "flashcard":
-            fc = b3.get("flashcard") or {}
-            for k in ("frente", "verso"):
-                v = fc.get(k)
-                if not isinstance(v, str) or not v.strip():
-                    erros.append(f"banner3.flashcard.{k} está vazio.")
-                elif len(v) > LIMITES[f"flashcard.{k}"]:
-                    erros.append(f"banner3.flashcard.{k} tem {len(v)} caracteres; o máximo é {LIMITES['flashcard.' + k]}.")
-        if visual == "chat":
-            chat = b3.get("chat")
-            if not isinstance(chat, list) or not 2 <= len(chat) <= 3:
-                erros.append("banner3.chat deve ter 2 ou 3 balões.")
-            else:
-                for i, m in enumerate(chat):
-                    if not isinstance(m, dict) or m.get("autor") not in ("usuario", "ia"):
-                        erros.append(f"banner3.chat[{i}].autor deve ser \"usuario\" ou \"ia\".")
-                    elif not isinstance(m.get("texto"), str) or not m["texto"].strip():
-                        erros.append(f"banner3.chat[{i}].texto está vazio.")
-                    elif len(m["texto"]) > LIMITES["chat.texto"]:
-                        erros.append(f"banner3.chat[{i}].texto tem {len(m['texto'])} caracteres; o máximo é {LIMITES['chat.texto']}.")
-        dest = b3.get("destaques")
-        if not isinstance(dest, list) or len(dest) != 2:
-            erros.append("banner3.destaques deve ter exatamente 2 itens.")
+    if formato == "frases":
+        _checar_texto(erros, c, "situacao", lim["situacao"])
+        _sem_destaque(erros, _checar_texto(erros, c, "chamada", lim["chamada"]), "chamada")
+        publico = c.get("publico")
+        if publico not in t["publico"]:
+            erros.append(f"'publico' deve ser um destes: {', '.join(t['publico'])}.")
+        elif publico_esperado and publico != publico_esperado:
+            erros.append(f"O público deste vídeo deve ser \"{publico_esperado}\".")
+        if titulo:
+            if not normalizar(titulo).startswith("3 frases"):
+                erros.append("O 'titulo' deve começar com \"3 frases\".")
+            alvo = t["publico"].get(publico_esperado or publico or "", "")
+            if alvo and normalizar(alvo) not in normalizar(titulo):
+                erros.append(f"O 'titulo' precisa falar com \"{alvo}\".")
+        frases = c.get("frases")
+        if not isinstance(frases, list) or len(frases) != 3:
+            erros.append("'frases' deve ter exatamente 3 itens.")
         else:
-            for i, d in enumerate(dest):
-                if not isinstance(d, dict) or d.get("icone") not in ("som", "mic"):
-                    erros.append(f"banner3.destaques[{i}].icone deve ser \"som\" ou \"mic\".")
-                elif not isinstance(d.get("texto"), str) or not d["texto"].strip():
-                    erros.append(f"banner3.destaques[{i}].texto está vazio.")
-                elif len(d["texto"]) > LIMITES["destaques.texto"]:
-                    erros.append(f"banner3.destaques[{i}].texto tem {len(d['texto'])} caracteres; o máximo é {LIMITES['destaques.texto']}.")
-        if b3.get("tela") not in cfg.get("telas_disponiveis", ["treino"]):
-            erros.append(f"banner3.tela deve ser uma destas: {', '.join(cfg.get('telas_disponiveis', ['treino']))}.")
+            for i, f in enumerate(frases):
+                if not isinstance(f, dict):
+                    erros.append(f"frases[{i}] deve ser um objeto.")
+                    continue
+                for k in ("en", "traducao", "dica"):
+                    v = _checar_texto(erros, f, k, lim[f"frases.{k}"], f"frases[{i}].{k}")
+                    _sem_destaque(erros, v, f"frases[{i}].{k}")
+    else:
+        _checar_texto(erros, c, "tema", lim["tema"])
+        for k in ("apoio", "conclusao"):
+            _sem_destaque(erros, _checar_texto(erros, c, k, lim[k]), k)
+        palavras = c.get("palavras")
+        if not isinstance(palavras, list) or len(palavras) != 3:
+            erros.append("'palavras' deve ter exatamente 3 itens.")
+        else:
+            for i, w in enumerate(palavras):
+                if not isinstance(w, str) or not w.strip():
+                    erros.append(f"palavras[{i}] está vazio.")
+                elif len(w) > lim["palavras"]:
+                    erros.append(f"palavras[{i}] tem {len(w)} caracteres; o máximo é {lim['palavras']}.")
+        cf = c.get("como_funciona")
+        if not isinstance(cf, dict):
+            erros.append("'como_funciona' ausente.")
+        else:
+            _um_destaque(erros, _checar_texto(erros, c, "como_funciona.titulo", lim["como_funciona.titulo"]),
+                         "como_funciona.titulo")
+            for k in ("frente", "verso"):
+                v = _checar_texto(erros, c, f"como_funciona.{k}", lim[f"como_funciona.{k}"])
+                _sem_destaque(erros, v, f"como_funciona.{k}")
+            passos = cf.get("passos")
+            if not isinstance(passos, list) or len(passos) != 2:
+                erros.append("'como_funciona.passos' deve ter exatamente 2 itens.")
+            else:
+                for i, (passo, icone) in enumerate(zip(passos, ICONES_PASSOS)):
+                    if not isinstance(passo, dict) or passo.get("icone") != icone:
+                        erros.append(f"como_funciona.passos[{i}].icone deve ser \"{icone}\".")
+                        continue
+                    v = _checar_texto(erros, passo, "texto", lim["passos.texto"], f"como_funciona.passos[{i}].texto")
+                    _um_destaque(erros, v, f"como_funciona.passos[{i}].texto")
 
-    # Banner 1 sem cara de propaganda
-    for campo in ("contexto", "frase", "pergunta", "opcao_a", "opcao_b"):
-        if "zaldemy" in c[campo].lower():
-            erros.append(f"O banner 1 não pode citar Zaldemy (campo '{campo}').")
+    promo = c.get("promo")
+    if not isinstance(promo, dict):
+        erros.append("'promo' ausente.")
+    else:
+        pt = _checar_texto(erros, c, "promo.titulo", LIMITES["comum"]["promo.titulo"])
+        _um_destaque(erros, pt, "promo.titulo")
+        etq = promo.get("etiqueta")
+        if not isinstance(etq, dict) or etq.get("icone") not in ICONES_PROMO:
+            erros.append(f"promo.etiqueta.icone deve ser um destes: {', '.join(ICONES_PROMO)}.")
+        else:
+            _sem_destaque(erros, _checar_texto(erros, c, "promo.etiqueta.texto", LIMITES["comum"]["promo.etiqueta"]),
+                          "promo.etiqueta.texto")
+    for k in ("gancho_descricao", "emoji_descricao"):
+        _checar_texto(erros, c, k, LIMITES["comum"][k])
 
+    # O Zaldemy aparece só pelo logo e pelo rodapé do banner 3.
+    for texto in textos_dos_banners(c):
+        if "zaldemy" in texto.lower():
+            erros.append(f"Não cite Zaldemy no texto dos banners (trecho: \"{texto}\").")
+            break
     # Espanhol: nada de "IA" nos banners
     if idioma == "es":
-        for t in textos_dos_banners(c):
-            if re.search(r"\bIA\b", t):
-                erros.append(f"Em espanhol não use \"IA\" nos banners (trecho: \"{t}\"). Use \"inteligencia artificial\" ou reformule.")
+        for texto in textos_dos_banners(c):
+            if re.search(r"\bIA\b", texto):
+                erros.append(f"Em espanhol não use \"IA\" nos banners (trecho: \"{texto}\"). "
+                             "Use \"inteligencia artificial\" ou reformule.")
                 break
 
     narr = c.get("narracao")
-    maxn = cfg.get("narracao_max_caracteres", [400, 400, 400])
+    maxn = cfg.get("narracao_max_caracteres", [420, 420, 260])
     if not isinstance(narr, list) or len(narr) != 3 or not all(isinstance(n, str) and n.strip() for n in narr):
         erros.append("'narracao' deve ter exatamente 3 textos não vazios.")
     else:
@@ -355,10 +428,8 @@ def validar(c: dict, idioma: str, cfg: dict, correta_esperada: str | None = None
             if re.search(r"\bIA\b|\bI\.A\.", n):
                 erros.append(f"narracao[{i}] usa \"IA\": escreva por extenso.")
             if len(n) > maxn[i]:
-                erros.append(f"narracao[{i}] tem {len(n)} caracteres; o máximo é {maxn[i]}. Encurte.")
-        inicio = "respuesta" if idioma == "es" else "resposta"
-        if not normalizar(narr[1]).startswith(inicio):
-            erros.append(f"narracao[1] deve começar com \"{inicio.capitalize()}:\".")
+                erros.append(f"O texto lido no banner {i + 1} tem {len(n)} caracteres; o máximo é {maxn[i]}. "
+                             "Encurte os textos desse banner.")
     return erros
 
 
@@ -401,6 +472,11 @@ def chamar_claude_code(cfg: dict, prompt: str) -> str:
         cmd += ["--model", cfg["claude_code_modelo"]]
     # Sem ANTHROPIC_API_KEY, o Claude Code usa a assinatura logada em vez de cobrar pela API.
     env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}
+    # Conta própria do sistema (login feito pelo "Entrar no Claude (conta do sistema).bat"). Sem esse login,
+    # usa a conta do Claude Code do PC.
+    conta_sistema = Path(__file__).resolve().parent.parent / "secrets" / "claude_conta_sistema"
+    if (conta_sistema / ".credentials.json").exists():
+        env["CLAUDE_CONFIG_DIR"] = str(conta_sistema)
     timeout = cfg.get("claude_code_timeout_s", 180)
     try:
         proc = subprocess.run(cmd, input=prompt, capture_output=True, encoding="utf-8", errors="replace",
@@ -512,31 +588,15 @@ class GeradorTexto:
 
 # --------------------------------------------------------------------------- orquestração
 
-def escolher_correta(dia: date, idioma: str) -> str:
-    """Alterna A/B por dia (e desencontra os idiomas), para a resposta não ser sempre B."""
-    return "AB"[(dia.toordinal() + (1 if idioma == "es" else 0)) % 2]
-
-
-def escolher_visual(historico: Historico, idioma: str, dia: date) -> str:
-    ultimo = historico.ultimo_visual(idioma, dia.isoformat())
-    if ultimo == "flashcard":
-        return "chat"
-    if ultimo == "chat":
-        return "flashcard"
-    return "flashcard" if dia.toordinal() % 2 == 0 else "chat"
-
-
 def gerar_conteudo(cfg: dict, idioma: str, dia: date, historico: Historico,
                    gerador: GeradorTexto | None = None, pedido_extra: str = "") -> dict:
     gerador = gerador or GeradorTexto(cfg)
-    # Sem excluir a data de hoje: se o dia está sendo refeito, o quiz anterior também não pode voltar.
-    usadas = historico.palavras_proibidas(idioma)
-    cenarios = historico.cenarios_recentes(idioma, 10)
-    correta = escolher_correta(dia, idioma)
-    visual = escolher_visual(historico, idioma, dia)
-    base = montar_prompt(cfg, idioma, dia, usadas, cenarios, visual, correta, pedido_extra)
-    log.info("[%s] Pedindo o quiz ao Claude (%s): correta=%s, visual=%s, %d palavras proibidas",
-             idioma, gerador.provedor, correta, visual, len(usadas))
+    # Sem excluir a data de hoje: se o dia está sendo refeito, o vídeo anterior também não pode voltar.
+    plano = planejar(historico, idioma, dia)
+    base = montar_prompt(cfg, idioma, dia, plano, pedido_extra)
+    log.info("[%s] Pedindo o conteúdo ao Claude (%s): formato=%s%s, %d frases proibidas",
+             idioma, gerador.provedor, plano["formato"],
+             f", público={plano['publico']}" if plano.get("publico") else "", len(plano["usadas"]))
 
     prompt = base
     for tentativa in range(1, MAX_TENTATIVAS + 1):
@@ -544,17 +604,16 @@ def gerar_conteudo(cfg: dict, idioma: str, dia: date, historico: Historico,
         try:
             conteudo = extrair_json(texto)
             montar_narracao(conteudo, cfg, idioma)
-            erros = validar(conteudo, idioma, cfg, correta, visual)
+            erros = validar(conteudo, idioma, cfg, plano["formato"], plano.get("publico"))
             if not erros:
-                erros = checar_repeticao(conteudo, usadas, cenarios)
-        except (ValueError, json.JSONDecodeError) as e:
+                erros = checar_repeticao(conteudo, plano["usadas"], plano["temas_recentes"])
+        except (ValueError, json.JSONDecodeError, AttributeError, TypeError) as e:
             conteudo, erros = None, [f"JSON inválido: {e}"]
         if not erros:
-            conteudo["correta"] = conteudo["correta"].strip().upper()
-            log.info("[%s] Quiz aceito na tentativa %d: '%s'", idioma, tentativa, conteudo["palavra"])
+            log.info("[%s] Conteúdo aceito na tentativa %d: \"%s\"", idioma, tentativa, rotulo_do_conteudo(conteudo))
             return conteudo
         log.warning("[%s] Tentativa %d/%d rejeitada: %s", idioma, tentativa, MAX_TENTATIVAS, " | ".join(erros))
         anterior = json.dumps(conteudo, ensure_ascii=False) if conteudo else texto[:3000]
         prompt = (base + "\n\nSUA RESPOSTA ANTERIOR FOI REJEITADA. Corrija estes problemas e responda de novo com o JSON completo:\n- "
                   + "\n- ".join(erros) + "\n\nResposta anterior:\n" + anterior)
-    raise ErroProvedor(f"[{idioma}] Nenhum quiz válido em {MAX_TENTATIVAS} tentativas")
+    raise ErroProvedor(f"[{idioma}] Nenhum conteúdo válido em {MAX_TENTATIVAS} tentativas")

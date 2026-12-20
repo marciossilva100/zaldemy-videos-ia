@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="{{ lang_html }}">
+<head>
+<meta charset="utf-8">
+<style>
+{{ css_base|safe }}
+{% include "_frases.css" %}
+body { background: {{ p1.base }}; }
+.titulo {
+  position: absolute; left: 90px; top: 560px; width: 860px; height: 690px;
+  display: flex; flex-direction: column; justify-content: flex-start;
+  font-size: 112px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.0;
+}
+.titulo > div { width: 100%; padding-bottom: 0.2em; }
+.pos-card { position: absolute; left: 90px; top: 1290px; }
+</style>
+</head>
+<body>
+<div class="circulo-bg" style="left: 600px; top: -300px; width: 800px; height: 800px; background: {{ p1.claro }};"></div>
+<div class="circulo-bg" style="left: -340px; top: 1480px; width: 800px; height: 800px; background: {{ p1.escuro }};"></div>
+<div class="etq" style="color: {{ p1.base }};">{{ c.etiqueta }}</div>
+<div class="titulo" data-fit data-fit-min="70"><div>{{ titulo_html|safe }}</div></div>
+<div class="pos-card">
+{% with f = frases[0], n = 1, cor = p1.base, giro = -1.5 %}{% include "_card_frase.html" %}{% endwith %}
+</div>
+<script>{{ fit_js|safe }}</script>
+</body>
+</html>

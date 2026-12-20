@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="{{ lang_html }}">
+<head>
+<meta charset="utf-8">
+<style>
+{{ css_base|safe }}
+body {
+  background:
+    radial-gradient(ellipse 620px 760px at 52% 56%, rgba(139, 92, 246, 0.55), rgba(139, 92, 246, 0) 72%),
+    linear-gradient(180deg, #5121A6 0%, #6A2BD9 48%, #7B34E6 100%);
+}
+.logo { position: absolute; left: 302px; top: 268px; width: 406px; }
+.titulo {
+  position: absolute; left: 150px; top: 372px; width: 780px; height: 270px; text-align: center; word-spacing: 0.04em;
+  display: flex; flex-direction: column; justify-content: center;
+  font-size: 88px; font-weight: 800; letter-spacing: -0.035em; line-height: 0.96;
+}
+.titulo > div { width: 100%; padding-bottom: 0.2em; text-wrap: balance; }
+.hl { color: #FBBF24; }
+.phone { position: absolute; left: 326px; top: 657px; width: 362px; }
+.tag {
+  position: absolute; height: 82px; padding: 0 30px; border-radius: 20px;
+  display: inline-flex; align-items: center; gap: 18px; white-space: nowrap;
+  font-size: 40px; font-weight: 800; letter-spacing: -0.02em;
+}
+.tag.t1 { left: 96px; top: 722px; background: #48B8C6; color: #1E1B4B; transform: rotate(-4deg);
+  box-shadow: 0 12px 0 #23899A; }
+.tag.t2 { left: 542px; top: 988px; background: #E3326E; color: #fff; transform: rotate(4deg);
+  box-shadow: 0 12px 0 #A51E4E; }
+.tag.gratis { left: 146px; top: 1222px; height: 92px; padding: 0 34px; background: #FBBF24; color: #1E1B4B;
+  font-size: 52px; transform: rotate(-6deg); box-shadow: 0 14px 0 #C2560C; }
+.linha {
+  position: absolute; left: 90px; top: 1370px; width: 900px; height: 64px; line-height: 64px;
+  text-align: center; white-space: nowrap; font-size: 46px; font-weight: 800; letter-spacing: -0.025em; color: #E4D7FF;
+}
+.badge { position: absolute; top: 1455px; left: 348px; width: 314px; }
+.badge-css {
+  position: absolute; top: 1455px; left: 349px; width: 312px; height: 93px;
+  background: #000; border: 2px solid #A6A6A6; border-radius: 12px;
+  display: flex; align-items: center; padding: 0 18px; gap: 14px; color: #fff;
+}
+.badge-css > div { white-space: nowrap; }
+.badge-css .b1 { font-size: 18px; font-weight: 600; letter-spacing: 0.02em; line-height: 22px; }
+.badge-css .b2 { font-size: 35px; font-weight: 600; letter-spacing: -0.02em; line-height: 40px; }
+</style>
+</head>
+<body>
+<img class="logo" src="{{ assets }}/logo.png">
+<div class="titulo" data-fit data-fit-min="56"><div>{{ promo_titulo_html|safe }}</div></div>
+<img class="phone" src="{{ phone }}">
+<div class="tag t1">
+  {% if promo_etiqueta.icone == 'livro' %}
+  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1E1B4B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.5h11.5a1.5 1.5 0 0 1 1.5 1.5v14H6.5A1.5 1.5 0 0 1 5 18.5z"/><path d="M5 18.5A1.5 1.5 0 0 1 6.5 17H18"/></svg>
+  {% elif promo_etiqueta.icone == 'cartao' %}
+  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1E1B4B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10"/></svg>
+  {% else %}
+  <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1E1B4B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+  {% endif %}
+  <span>{{ promo_etiqueta.texto }}</span>
+</div>
+<div class="tag t2">
+  <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/></svg>
+  <span>{{ t.promo_etiqueta2 }}</span>
+</div>
+<div class="tag gratis">{{ t.promo_gratis }}</div>
+<div class="linha" data-fit data-fit-min="30">{{ linha_final }}</div>
+{% if badge %}
+<img class="badge" src="{{ badge }}">
+{% else %}
+<div class="badge-css">
+  <svg width="54" height="58" viewBox="0 0 54 58"><path d="M3 2 L31 29 L3 56 Z" fill="#00D7FE"/><path d="M3 2 L40 22 L31 29 Z" fill="#00F076"/><path d="M3 56 L40 36 L31 29 Z" fill="#FF3A44"/><path d="M40 22 L51 29 L40 36 L31 29 Z" fill="#FFD109"/></svg>
+  <div><div class="b1">{{ t.badge_topo }}</div><div class="b2">Google Play</div></div>
+</div>
+{% endif %}
+<script>{{ fit_js|safe }}</script>
+</body>
+</html>

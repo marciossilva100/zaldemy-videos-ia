@@ -271,7 +271,7 @@ class Painel(tk.Tk):
 
         l3 = ttk.Frame(op)
         l3.pack(fill="x", pady=(8, 0))
-        ttk.Label(l3, text="Pedido extra (opcional, só para o próximo quiz):").pack(side="left")
+        ttk.Label(l3, text="Pedido extra (opcional, só para o próximo vídeo):").pack(side="left")
         self.var_pedido = tk.StringVar()
         ttk.Entry(l3, textvariable=self.var_pedido).pack(side="left", fill="x", expand=True, padx=6)
         ttk.Button(l3, text="Limpar", command=lambda: self.var_pedido.set("")).pack(side="left")
@@ -362,7 +362,7 @@ class Painel(tk.Tk):
         self.txt.pack(fill="both", expand=True)
 
     def excluir_dia(self):
-        """Apaga banners, vídeo e o registro do dia no histórico, para gerar outro quiz no lugar."""
+        """Apaga banners, vídeo e o registro do dia no histórico, para gerar outro vídeo no lugar."""
         data = self._data()
         if not data or self.processo:
             return
@@ -601,15 +601,15 @@ class Painel(tk.Tk):
             return
         jan = tk.Toplevel(self)
         self.janela_prompt = jan
-        jan.title("Editar o prompt do quiz")
+        jan.title("Editar o prompt do vídeo")
         jan.geometry("900x700")
         try:
             jan.iconbitmap(str(RAIZ / "assets" / "painel.ico"))
         except tk.TclError:
             pass
         ttk.Label(jan, padding=(12, 10, 12, 4), wraplength=860, justify="left", text=(
-            "Este é o texto que o Claude recebe para criar o quiz. Mude à vontade e clique em Salvar: "
-            "vale para o próximo quiz (no painel e no automático).\n"
+            "Este é o texto que o Claude recebe para criar o vídeo. Mude à vontade e clique em Salvar: "
+            "vale para o próximo vídeo (no painel e no automático).\n"
             "O sistema acrescenta sozinho as regras técnicas (letra certa, tamanhos máximos, palavras já usadas "
             "e o formato JSON); essas não ficam aqui para não quebrar a geração. Use \"Ver prompt completo\" para ver tudo junto."
         )).pack(fill="x")
@@ -657,16 +657,12 @@ class Painel(tk.Tk):
         def ver_completo():
             salvar(avisar=False)
             try:
-                from zaldemy.conteudo import escolher_correta, escolher_visual, montar_prompt
+                from zaldemy.conteudo import montar_prompt, planejar
                 from zaldemy.historico import Historico
                 idioma = "es" if aba_atual() == "idioma_es" else "pt"
                 dia = date.fromisoformat(self._data() or date.today().isoformat())
-                h = Historico()
                 cfg = ler_config()
-                texto = montar_prompt(cfg, idioma, dia, h.palavras_usadas(idioma, excluir_data=dia.isoformat()),
-                                      h.cenarios_recentes(idioma, 10, excluir_data=dia.isoformat()),
-                                      escolher_visual(h, idioma, dia), escolher_correta(dia, idioma),
-                                      self.var_pedido.get())
+                texto = montar_prompt(cfg, idioma, dia, planejar(Historico(), idioma, dia), self.var_pedido.get())
             except Exception as e:
                 messagebox.showerror("Prompt", f"Não consegui montar o prompt:\n{e}", parent=jan)
                 return
@@ -757,7 +753,7 @@ class Painel(tk.Tk):
         if existentes:
             if not messagebox.askyesno(
                 "Já existe", f"Já existe conteúdo de {data} em: {', '.join(existentes)}.\n\n"
-                             "Gerar um quiz novo no lugar dele?"):
+                             "Gerar um vídeo novo no lugar dele?"):
                 return
             args.append("--forcar")
         pedido = self.var_pedido.get().strip()
@@ -777,7 +773,8 @@ class Painel(tk.Tk):
 
     def _teste(self, idiomas, voz_teste: bool):
         data = date.today().isoformat()
-        args = ["--conteudo", "exemplos/fabric_{idioma}.json", "--idiomas", ",".join(idiomas),
+        formato = "frases" if date.today().toordinal() % 2 == 0 else "metodo"  # um dia cada formato
+        args = ["--conteudo", f"exemplos/{formato}_{{idioma}}.json", "--idiomas", ",".join(idiomas),
                 "--data", data, "--forcar", "--teste"]
         if voz_teste:
             args.append("--voz-teste")
@@ -934,8 +931,8 @@ class Painel(tk.Tk):
             pass
         self.after(100, self._ler_fila)
 
-    ETAPAS = [("Pedindo o quiz", "1/5 · Criando o quiz com o Claude..."),
-              ("Quiz aceito", "2/5 · Quiz criado: desenhando os banners..."),
+    ETAPAS = [("Pedindo o conteúdo", "1/5 · Criando o conteúdo com o Claude..."),
+              ("Conteúdo aceito", "2/5 · Conteúdo criado: desenhando os banners..."),
               ("Banners renderizados", "3/5 · Banners prontos: gravando a narração..."),
               ("fala1.wav", "3/5 · Narração: parte 1 de 3 pronta..."),
               ("fala2.wav", "3/5 · Narração: parte 2 de 3 pronta..."),

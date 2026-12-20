@@ -20,7 +20,7 @@ from pathlib import Path
 from zaldemy.config import RAIZ, carregar_config, carregar_env
 from zaldemy.conteudo import GeradorTexto, finais, gerar_conteudo, montar_narracao, validar
 from zaldemy.descricoes import texto_arquivo
-from zaldemy.historico import Historico, checar_repeticao
+from zaldemy.historico import Historico, checar_repeticao, registro_de_publicacao
 from zaldemy.render import renderizar_banners
 from zaldemy.tts import gerar_falas
 from zaldemy.video import escolher_musica, montar_video
@@ -46,7 +46,7 @@ def ler_argumentos(argv=None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description="Gera os banners, as narrações e os vídeos diários do Zaldemy.")
     p.add_argument("--data", help="Data do conteúdo (AAAA-MM-DD). Padrão: hoje.")
     p.add_argument("--idiomas", help="Idiomas separados por vírgula (pt,es). Padrão: os do config.json.")
-    p.add_argument("--conteudo", help="JSON pronto (pula o LLM). Aceita {idioma} no caminho, ex.: exemplos/fabric_{idioma}.json")
+    p.add_argument("--conteudo", help="JSON pronto (pula o LLM). Aceita {idioma} no caminho, ex.: exemplos/frases_{idioma}.json")
     p.add_argument("--voz-teste", action="store_true", help="Gera WAVs mudos em vez de chamar o Google TTS.")
     p.add_argument("--sem-video", action="store_true", help="Não monta o MP4 (nem grava no histórico).")
     p.add_argument("--sem-musica", action="store_true", help="Monta o vídeo sem música de fundo.")
@@ -77,7 +77,7 @@ def carregar_conteudo_pronto(args, idioma: str, cfg: dict, historico: Historico,
     if erros:
         raise ValueError(f"{caminho.name} é inválido: " + " | ".join(erros))
     repet = checar_repeticao(conteudo, historico.palavras_usadas(idioma, dia.isoformat()),
-                             historico.cenarios_recentes(idioma, 10, dia.isoformat()))
+                             historico.temas_recentes(idioma, conteudo.get("formato", ""), 10, dia.isoformat()))
     if repet:
         log.warning("[%s] Conteúdo pronto repete o histórico (seguindo mesmo assim): %s", idioma, " | ".join(repet))
     log.info("[%s] Usando conteúdo pronto de %s", idioma, caminho)
@@ -99,6 +99,8 @@ def processar_idioma(idioma: str, dia: date, args, cfg: dict, historico: Histori
             conteudo = carregar_conteudo_pronto(args, idioma, cfg, historico, dia)
         else:
             conteudo = gerar_conteudo(cfg, idioma, dia, historico, gerador, args.pedido)
+        # "registro": o que os robôs gravam ao publicar (título + frases em inglês que não podem voltar).
+        conteudo["registro"] = registro_de_publicacao(conteudo)
         (pasta / "conteudo.json").write_text(json.dumps(conteudo, ensure_ascii=False, indent=2), encoding="utf-8")
 
         pngs = renderizar_banners(cfg, idioma, conteudo, dia, pasta)

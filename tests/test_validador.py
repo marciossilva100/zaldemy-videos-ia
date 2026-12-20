@@ -1,4 +1,4 @@
-"""Testes do validador, da checagem de repetição e dos cálculos de tempo do vídeo.
+"""Testes dos formatos de vídeo ("frases" e "metodo"): validação, revezamento, repetição, narração e vídeo.
 
 Rodar: .venv\\Scripts\\python -m pytest -q
 """
@@ -13,53 +13,47 @@ import pytest
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
-from zaldemy import conteudo as mod_conteudo  # noqa: E402
 from zaldemy.config import carregar_config  # noqa: E402
-from zaldemy.conteudo import gerar_conteudo, validar  # noqa: E402
-from zaldemy.historico import Historico, checar_repeticao, normalizar  # noqa: E402
+from zaldemy.conteudo import gerar_conteudo, montar_narracao, montar_prompt, planejar, validar  # noqa: E402
+from zaldemy.historico import Historico, checar_repeticao, normalizar, registro_de_publicacao  # noqa: E402
 from zaldemy.render import escolher_paletas  # noqa: E402
 from zaldemy.video import calcular_tempos  # noqa: E402
 
 CFG = carregar_config()
 
 
-def exemplo(idioma="pt"):
-    return json.loads((RAIZ / "exemplos" / f"fabric_{idioma}.json").read_text(encoding="utf-8"))
+def exemplo(formato="frases", idioma="pt"):
+    c = json.loads((RAIZ / "exemplos" / f"{formato}_{idioma}.json").read_text(encoding="utf-8"))
+    montar_narracao(c, CFG, idioma)  # como no sistema: a narração é o texto dos banners
+    return c
 
 
-def novo_quiz():
-    """Um quiz válido com palavras que não estão no histórico."""
-    c = exemplo("pt")
+def nova_lista():
+    """Um vídeo "frases" válido, com frases que não estão em nenhum histórico."""
+    c = exemplo("frases")
     c.update({
-        "palavra": "pretend", "cenario": "aula de teatro", "contexto": "Na aula de teatro, a professora diz:",
-        "frase": "Just pretend you are a tree.", "pergunta": "O que é “pretend”?",
-        "opcao_a": "Fingir", "opcao_b": "Pretender", "correta": "A", "resposta_titulo": "A) Fingir!",
-        "correcao": "E “pretender” em inglês é **intend**.",
-        "outras": [{"en": "Push", "errado": "Puxar", "certo": "Empurrar"},
-                   {"en": "Parents", "errado": "Parentes", "certo": "Pais"}],
-        "narracao": ["Muita gente erra! No teatro: Just pretend you are a tree. A, fingir, ou B, pretender? Comente!",
-                     "Resposta: A, fingir! Pretender é intend. Push é empurrar; parents, pais.",
-                     "Vira flashcard! É grátis e em português, procure Zaldemy no Google Play."],
+        "publico": "homem", "situacao": "no restaurante", "etiqueta": "Restaurante",
+        "titulo": "3 frases em inglês que **todo homem** deve saber no restaurante",
+        "frases": [
+            {"en": "Can we get the check?", "traducao": "Pode trazer a conta?", "dica": "Levante a mão e fale com calma."},
+            {"en": "Is the tip included?", "traducao": "A gorjeta está inclusa?", "dica": "Nos EUA, quase nunca está."},
+            {"en": "I'd like it medium, please.", "traducao": "Ao ponto, por favor.", "dica": "Pra carne sair do seu jeito."}],
+        "chamada": "Salve antes do próximo jantar fora.",
+        "gancho_descricao": "3 frases em inglês que todo homem deve saber no restaurante", "emoji_descricao": "🍽️",
     })
-    c["banner3"]["flashcard"] = {"frente": "pretend", "verso": "fingir"}
-    from zaldemy.conteudo import montar_narracao
-    montar_narracao(c, CFG, "pt")  # como no sistema: a narração é o texto dos banners
+    montar_narracao(c, CFG, "pt")
     return c
 
 
 @pytest.fixture
 def historico(tmp_path):
-    """Só as entradas iniciais (sem data) do histórico real, para o teste não depender das execuções."""
-    dados = json.loads((RAIZ / "data" / "historico.json").read_text(encoding="utf-8"))
-    dados = {k: [e for e in v if not e.get("data")] for k, v in dados.items()}
-    destino = tmp_path / "historico.json"
-    destino.write_text(json.dumps(dados, ensure_ascii=False), encoding="utf-8")
-    return Historico(destino)
+    return Historico(tmp_path / "historico.json", publicados=tmp_path / "nao_existe.json")
 
 
 def test_exemplos_sao_validos():
-    assert validar(exemplo("pt"), "pt", CFG) == []
-    assert validar(exemplo("es"), "es", CFG) == []
+    for formato in ("frases", "metodo"):
+        for idioma in ("pt", "es"):
+            assert validar(exemplo(formato, idioma), idioma, CFG) == [], (formato, idioma)
 
 
 def test_normalizacao():
@@ -68,86 +62,105 @@ def test_normalizacao():
     assert normalizar("Fábrica") == "fabrica"
 
 
-def test_rejeita_palavra_principal_ja_usada(historico):
-    c = novo_quiz()
-    c["palavra"] = "Fabric"  # já está no histórico de pt
-    problemas = checar_repeticao(c, historico.palavras_usadas("pt"), historico.cenarios_recentes("pt"))
-    assert any("fabric" in p for p in problemas)
+def test_formatos_revezam_e_publico_gira(historico):
+    dias = [date(2026, 12, 20 + i) for i in range(6)]
+    formatos, publicos = [], []
+    for dia in dias:
+        plano = planejar(historico, "pt", dia)
+        formatos.append(plano["formato"])
+        c = nova_lista() if plano["formato"] == "frases" else exemplo("metodo")
+        if plano["formato"] == "frases":
+            publicos.append(plano["publico"])
+            c["publico"] = plano["publico"]
+        c["situacao" if plano["formato"] == "frases" else "tema"] = f"tema {dia.day}"
+        historico.registrar("pt", dia, c)
+    assert all(a != b for a, b in zip(formatos, formatos[1:])), formatos  # um dia cada formato
+    assert publicos == ["mulher", "homem", "mulher"]
 
 
-def test_rejeita_outra_ja_usada_e_frase_do_historico(historico):
-    c = novo_quiz()
-    c["outras"][0]["en"] = "I’m full"  # apóstrofo curvo também é pego
-    problemas = checar_repeticao(c, historico.palavras_usadas("pt"), [])
-    assert any("im full" in p for p in problemas)
+def test_refazer_o_dia_mantem_o_formato(historico):
+    dia = date(2026, 12, 21)
+    historico.registrar("pt", date(2026, 12, 20), nova_lista())
+    primeiro = planejar(historico, "pt", dia)["formato"]
+    historico.registrar("pt", dia, exemplo(primeiro))
+    assert planejar(historico, "pt", dia)["formato"] == primeiro
 
 
-def test_aceita_quiz_novo(historico):
-    c = novo_quiz()
-    assert validar(c, "pt", CFG) == []
-    assert checar_repeticao(c, historico.palavras_usadas("pt"), historico.cenarios_recentes("pt")) == []
+def test_rejeita_frase_ja_usada_e_situacao_recente(historico):
+    historico.registrar("pt", date(2026, 12, 20), nova_lista())
+    c = nova_lista()
+    c["frases"][0]["en"] = "Can we get the CHECK?"  # maiúsculas e pontuação não enganam
+    problemas = checar_repeticao(c, historico.palavras_usadas("pt"), historico.temas_recentes("pt", "frases"))
+    assert any("can we get the check" in p for p in problemas)
+    assert any("situação" in p.lower() for p in problemas)
 
 
 def test_historico_e_separado_por_idioma(historico):
-    c = novo_quiz()
-    c["palavra"] = "carpet"  # usada em es, livre em pt
-    c["frase"] = "The carpet is new."
-    c["pergunta"] = "O que é “carpet”?"
-    assert checar_repeticao(c, historico.palavras_usadas("pt"), []) == []
-    assert checar_repeticao(c, historico.palavras_usadas("es"), []) != []
+    historico.registrar("es", date(2026, 12, 20), nova_lista())
+    c = nova_lista()
+    assert checar_repeticao(c, historico.palavras_usadas("pt"), historico.temas_recentes("pt", "frases")) == []
+    assert checar_repeticao(c, historico.palavras_usadas("es"), historico.temas_recentes("es", "frases")) != []
 
 
-def test_rejeita_repeticao_dentro_do_quiz_e_cenario(historico):
-    c = novo_quiz()
-    c["outras"][1]["en"] = "Pretend"
-    c["cenario"] = "Loja de roupas"
-    problemas = checar_repeticao(c, set(), ["loja de roupas"])
-    assert any("mais de uma vez" in p for p in problemas)
-    assert any("cenário" in p for p in problemas)
+def test_rejeita_frase_repetida_no_mesmo_video():
+    c = nova_lista()
+    c["frases"][2]["en"] = "Can we get the check?"
+    assert any("mais de uma vez" in p for p in checar_repeticao(c, set(), []))
 
 
 def test_validador_regras():
-    c = novo_quiz()
-    c["correta"] = "C"
-    assert any("correta" in e for e in validar(c, "pt", CFG))
+    c = nova_lista()
+    c["frases"] = c["frases"][:2]
+    assert any("exatamente 3" in e for e in validar(c, "pt", CFG))
 
-    c = novo_quiz()
-    c["narracao"][2] = "Fale e a IA corrige. É grátis e em português, procure Zaldemy no Google Play."
-    assert any("IA" in e for e in validar(c, "pt", CFG))
+    c = nova_lista()
+    c["titulo"] = "3 frases em inglês que todo homem deve saber no restaurante"  # sem destaque
+    assert any("** **" in e for e in validar(c, "pt", CFG))
 
-    c = novo_quiz()
-    c["contexto"] = "No Zaldemy, a professora diz:"
+    c = nova_lista()
+    assert any("toda mulher" in e for e in validar(c, "pt", CFG, "frases", "mulher"))
+
+    c = nova_lista()
+    c["chamada"] = "Baixe o Zaldemy agora."
     assert any("Zaldemy" in e for e in validar(c, "pt", CFG))
 
-    c = exemplo("es")
-    c["banner3"]["destaques"][1]["texto"] = "Habla y la IA corrige"
+    c = exemplo("metodo", "es")
+    c["promo"]["titulo"] = "Habla y la **IA corrige.**"
+    montar_narracao(c, CFG, "es")
     assert any("IA" in e for e in validar(c, "es", CFG))
 
-    c = novo_quiz()
-    c["opcao_a"] = "x" * 40
-    assert any("opcao_a" in e for e in validar(c, "pt", CFG))
+    c = exemplo("metodo")
+    c["como_funciona"]["passos"].reverse()  # o primeiro passo tem de ser o "erro"
+    assert any("passos[0].icone" in e for e in validar(c, "pt", CFG))
 
-    c = novo_quiz()
-    assert any("letra B" in e for e in validar(c, "pt", CFG, correta_esperada="B"))
+    c = nova_lista()
+    c["frases"][1]["dica"] = "x" * 80
+    assert any("frases[1].dica" in e for e in validar(c, "pt", CFG))
+
+    assert any("formato" in e for e in validar(nova_lista(), "pt", CFG, formato_esperado="metodo"))
 
 
-def test_gerar_conteudo_reenvia_com_erro(historico, monkeypatch):
-    """Primeira resposta repete 'fabric'; o gerador manda o erro de volta e aceita a segunda."""
-    repetido = novo_quiz()
-    repetido.update({"palavra": "fabric", "frase": "This fabric is soft.", "pergunta": "O que é “fabric”?"})
-    bom = novo_quiz()
-    dia = date(2026, 12, 8)
-    correta = mod_conteudo.escolher_correta(dia, "pt")
-    visual = mod_conteudo.escolher_visual(historico, "pt", dia)
-    for q in (repetido, bom):
-        q["correta"] = correta
-        q["resposta_titulo"] = f"{correta}) Fingir!"
-        q["banner3"]["visual"] = visual
-        if visual == "chat":
-            q["banner3"]["chat"] = [{"autor": "usuario", "texto": "Como digo fingir?"}, {"autor": "ia", "texto": "Pretend!"}]
-        if correta == "B":
-            q["opcao_a"], q["opcao_b"] = q["opcao_b"], q["opcao_a"]
+def test_prompt_tem_o_formato_e_as_proibidas(historico):
+    historico.registrar("pt", date(2026, 12, 20), nova_lista())
+    plano = planejar(historico, "pt", date(2026, 12, 22))
+    plano["formato"], plano["publico"] = "frases", "mulher"
+    texto = montar_prompt(CFG, "pt", date(2026, 12, 22), plano)
+    assert "FRASES PARA UMA SITUAÇÃO" in texto and "**toda mulher**" in texto
+    assert "can we get the check" in texto and "no restaurante" in texto
+    assert '"formato": "frases"' in texto  # o exemplo do esquema é do formato certo
+    plano["formato"] = "metodo"
+    assert '"formato": "metodo"' in montar_prompt(CFG, "es", date(2026, 12, 22), plano)
 
+
+def test_gerar_conteudo_reenvia_com_erro(historico):
+    """A 1ª resposta vem no formato errado; o gerador manda o erro de volta e aceita a 2ª."""
+    dia = date(2026, 12, 22)
+    plano = planejar(historico, "pt", dia)
+    errado = exemplo("metodo" if plano["formato"] == "frases" else "frases")
+    certo = nova_lista() if plano["formato"] == "frases" else exemplo("metodo")
+    if plano["formato"] == "frases":
+        certo["publico"] = plano["publico"]
+        certo["titulo"] = certo["titulo"].replace("**todo homem**", "**" + CFG["textos"]["pt"]["publico"][plano["publico"]] + "**")
     prompts = []
 
     class Falso:
@@ -155,18 +168,47 @@ def test_gerar_conteudo_reenvia_com_erro(historico, monkeypatch):
 
         def gerar(self, prompt):
             prompts.append(prompt)
-            return json.dumps(repetido if len(prompts) == 1 else bom, ensure_ascii=False)
+            return json.dumps(errado if len(prompts) == 1 else certo, ensure_ascii=False)
 
     resultado = gerar_conteudo(CFG, "pt", dia, historico, Falso())
-    assert resultado["palavra"] == "pretend"
-    assert len(prompts) == 2
-    assert "fabric" in prompts[1] and "REJEITADA" in prompts[1]
+    assert resultado["formato"] == plano["formato"]
+    assert len(prompts) == 2 and "REJEITADA" in prompts[1]
 
 
-def test_paletas_diferentes_todo_dia():
+def test_narracao_frases_le_os_banners():
+    c = nova_lista()
+    n1, n2, n3 = c["narracao"]
+    assert n1.startswith("3 frases em inglês que todo homem deve saber no restaurante.")
+    assert "Um: ⟦Can we get the check?⟧ Pode trazer a conta?" in n1
+    assert "Dois: ⟦Is the tip included?⟧" in n2 and "Três: ⟦I'd like it medium, please.⟧" in n2
+    assert n2.endswith("Salve antes do próximo jantar fora.")
+    assert n3.startswith("Na hora do aperto, a frase tem que sair natural.")
+    assert n3.endswith("Fale e a inteligência artificial corrige.")  # o final de cada rede entra depois
+    assert "**" not in n1 + n2 + n3
+
+
+def test_narracao_metodo_e_ingles_marcado():
+    c = exemplo("metodo")
+    n1, n2, n3 = c["narracao"]
+    assert n1 == "Você esquece o que aprendeu em poucos dias? Ler e reler não resolve. O segredo é testar a sua memória."
+    assert "Frente: Eu esqueci. Verso: ⟦I forgot.⟧" in n2
+    assert n2.endswith("Errou? ‖ Volta amanhã. Acertou? ‖ Só em alguns dias.")
+    assert "⟦flashcards⟧" in n3  # palavra inglesa no meio do português também sai com voz em inglês
+    assert "IA" not in n3.split()
+
+
+def test_registro_de_publicacao():
+    assert registro_de_publicacao(nova_lista()) == [
+        "3 frases em inglês que todo homem deve saber no restaurante",
+        "Can we get the check?", "Is the tip included?", "I'd like it medium, please."]
+    assert registro_de_publicacao(exemplo("metodo"))[1:] == ["I forgot."]
+
+
+def test_paletas_diferentes_todo_dia_e_sem_roxo():
     for n in range(400):
         p1, p2 = escolher_paletas(CFG, date.fromordinal(date(2026, 1, 1).toordinal() + n))
         assert p1["nome"] != p2["nome"]
+        assert "roxo" not in (p1["nome"], p2["nome"])  # roxo é a cor do banner do Zaldemy
 
 
 def test_tempos_do_video():
@@ -177,6 +219,7 @@ def test_tempos_do_video():
     assert t["offsets"][1] == pytest.approx(d[0] + d[1] - 2 * T)
     assert t["inicios"][1] == pytest.approx(d[0] - T + CFG["video"]["atraso_inicial"])
     assert t["total"] == pytest.approx(sum(d) - 2 * T)
+    assert d[2] - 4.0 - CFG["video"]["atraso_inicial"] == pytest.approx(4.0)  # último banner: 4 s só com música
 
 
 def test_pausa_menor_que_transicao_falha():
@@ -184,41 +227,6 @@ def test_pausa_menor_que_transicao_falha():
     cv["pausas"] = [0.2, 0.8, 1.2]
     with pytest.raises(Exception):
         calcular_tempos([1, 1, 1], cv)
-
-
-def test_narracao_le_o_texto_dos_banners():
-    from zaldemy.conteudo import montar_narracao
-    c = novo_quiz()
-    c["banner3"]["titulo_1"] = "Errou a palavra?"
-    c["banner3"]["titulo_2"] = "Vira flashcard"
-    c["narracao"] = []
-    montar_narracao(c, CFG, "pt")
-    n1, n2, n3 = c["narracao"]
-    # tudo o que é inglês vai marcado ⟦ ⟧ (a voz grava esses trechos com o idioma travado em inglês)
-    for trecho in (c["contexto"], "⟦Just pretend you are a tree.⟧", "O que é ⟦pretend⟧?", "A: Fingir", "B: Pretender"):
-        assert trecho in n1, trecho
-    assert n2.startswith("Resposta: A, Fingir!")
-    for trecho in ("pretender em inglês é ⟦intend⟧.", "⟦Push⟧ não é puxar, é empurrar.", "⟦Parents⟧ não é parentes, é pais."):
-        assert trecho in n2, trecho
-    assert n3.startswith("Errou a palavra? Vira flashcard.")
-    assert n3.endswith(CFG["textos"]["pt"]["linha_idiomas"])  # o final de cada rede entra depois
-    assert "IA" not in n3.split()
-
-
-def test_data_portugues_e_ingles():
-    """O caso real: "data" inglês na pergunta vai marcado; "data" português (opção e correção) não."""
-    from zaldemy.conteudo import montar_narracao
-    c = novo_quiz()
-    c.update({"palavra": "data", "frase": "The data is on my laptop.", "pergunta": "O que é “data”?",
-              "opcao_a": "Dados", "opcao_b": "Data", "correcao": "E “data” do calendário em inglês é **date**.",
-              "outras": [{"en": "Ordinary", "errado": "Ordinário", "certo": "Comum"},
-                         {"en": "Intend", "errado": "Entender", "certo": "Pretender"}]})
-    montar_narracao(c, CFG, "pt")
-    n1, n2, _ = c["narracao"]
-    assert "⟦The data is on my laptop.⟧" in n1 and "O que é ⟦data⟧?" in n1 and "B: Data?" in n1
-    assert "E data do calendário em inglês é ⟦date⟧." in n2
-    assert "⟦Ordinary⟧ não é ordinário" in n2 and "⟦Intend⟧ não é entender" in n2
-    assert not validar(c, "pt", CFG)
 
 
 def test_partes_da_narracao():
@@ -231,13 +239,34 @@ def test_partes_da_narracao():
     assert partes_da_narracao("Sem inglês aqui.") == [(False, "Sem inglês aqui.")]
 
 
-def test_credito_elevenlabs_so_quando_a_voz_e_dela():
+def test_descricoes_e_credito_elevenlabs():
     from zaldemy.descricoes import montar_descricoes
-    c = novo_quiz()
-    c.update({"gancho_descricao": "No teatro:", "emoji_descricao": "🎭"})
-    com = montar_descricoes(c, "pt", CFG, "elevenlabs")
-    sem = montar_descricoes(c, "pt", CFG, "google")
+    com = montar_descricoes(nova_lista(), "pt", CFG, "elevenlabs")
+    sem = montar_descricoes(nova_lista(), "pt", CFG, "google")
     for rede in ("tiktok", "instagram", "facebook"):
         assert "Voz gerada por IA" in com[rede]
         assert "Voz gerada por IA" not in sem[rede]
-        assert "elevenlabs.io" not in com[rede]
+        assert "1️⃣ Can we get the check? = Pode trazer a conta?" in com[rede]
+        assert "**" not in com[rede]
+    metodo = montar_descricoes(exemplo("metodo", "es"), "es", CFG, "google")["tiktok"]
+    assert "❌ ¿Fallaste? Vuelve mañana." in metodo and "✅ ¿Acertaste? En unos días." in metodo
+
+
+def test_pausa_entre_pergunta_e_resposta(tmp_path):
+    """"Errou? ‖ Volta amanhã." vira dois trechos gravados com uma pausa curta entre eles."""
+    import wave
+    from zaldemy import tts as m
+    assert m.sem_marcas("Errou? ‖ Volta amanhã.") == "Errou? Volta amanhã."
+    gravados = []
+
+    class Falsa:
+        def sintetizar(self, texto, idioma, destino):
+            gravados.append(texto)
+            with wave.open(str(destino), "wb") as w:
+                w.setnchannels(1); w.setsampwidth(2); w.setframerate(m.TAXA)
+                w.writeframes(b"\x10\x27" * m.TAXA)  # 1 s de "som"
+            return 1.0
+
+    dur = m.sintetizar_narracao(Falsa(), "google", CFG, "pt", "Errou? ‖ Volta amanhã.", tmp_path / "f.wav")
+    assert gravados == ["Errou?", "Volta amanhã."]
+    assert abs(dur - (2 + m.PAUSA_LONGA_S)) < 0.1

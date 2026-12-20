@@ -25,14 +25,16 @@
 
   "video": {
     "atraso_inicial": 0.25,
-    "pausas": [2.0, 0.8, 4.0],
+    "pausas": [0.9, 0.9, 4.0],
     "transicao": 0.35,
     "fps": 30,
-    "aviso_duracao_max": 20
+    "aviso_duracao_max": 50
   },
   "musica": { "arquivo": "assobio_passeio.wav", "volume": "baixo", "abaixar_na_fala": 0.4 },
 
-  "narracao_max_caracteres": [400, 400, 400],
+  "narracao_max_caracteres": [420, 420, 260],
+
+  "formatos": ["frases", "metodo"],
 
   "telas_disponiveis": ["treino", "flashcards", "pronuncia", "frases", "conversa"],
 
@@ -53,11 +55,11 @@
   "textos": {
     "pt": {
       "lang_html": "pt-BR",
-      "etiqueta_quiz": "Quiz de inglês",
-      "comente_ab": "Comente A ou B 👇",
-      "resposta_label": "Resposta:",
-      "outras_label": "Outras que enganam:",
-      "salve": "Salve pra não cair nessa. 📌",
+      "numeros": ["Um", "Dois", "Três"],
+      "publico": {"mulher": "toda mulher", "homem": "todo homem", "todos": "todo mundo"},
+      "como_funciona": "Como funciona",
+      "promo_etiqueta2": "Fale e a IA corrige",
+      "promo_gratis": "Grátis!",
       "frente": "FRENTE",
       "verso": "VERSO",
       "chat_voce": "Você",
@@ -65,14 +67,14 @@
       "linha_idiomas": "16 idiomas, tudo explicado em português.",
       "badge_topo": "DISPONÍVEL NO",
       "finais": {
-        "tiktok": {"banner": "Grátis. **Procure Zaldemy no**", "fala": "Grátis. Procure Zaldemy no Google Play."},
-        "instagram": {"banner": "Grátis. **Link na bio**", "fala": "Grátis no Google Play. Link na bio."},
-        "facebook": {"banner": "Grátis. **Link na descrição**", "fala": "Grátis no Google Play. Link na descrição."}
+        "tiktok": {"banner": "Procure Zaldemy no", "fala": "Grátis. Procure Zaldemy no Google Play."},
+        "instagram": {"banner": "Link na bio", "fala": "Grátis no Google Play. Link na bio."},
+        "facebook": {"banner": "Link na descrição", "fala": "Grátis no Google Play. Link na descrição."}
       },
       "descricao": {
-        "comente": "Comente A ou B antes de ver a resposta 👇",
-        "salve_tiktok": "Salve para não cair nessa pegadinha 📌",
-        "salve_instagram": "Salve este post e siga o @zaldemy para mais pegadinhas do inglês 📌",
+        "comente": {"frases": "Qual delas você já sabia? Comente 👇", "metodo": "Isso acontece com você? Comente 👇"},
+        "salve_tiktok": "Salve para usar quando precisar 📌",
+        "salve_instagram": "Salve este post e siga o @zaldemy para mais dicas de inglês 📌",
         "gratis": "É grátis e em português.",
         "procure": "Procure Zaldemy no Google Play.",
         "link_bio": "Link na bio 🔗",
@@ -81,18 +83,18 @@
         "credito_elevenlabs": "🎙️ Voz gerada por IA",
         "hashtags": "#aprenderingles #inglesparainiciantes #dicasdeingles #ingles #zaldemy",
         "frase_recurso": {
-          "flashcard": "No Zaldemy, a palavra que você erra vira flashcard com repetição espaçada",
-          "chat": "No Zaldemy, você fala em inglês e a inteligência artificial corrige"
+          "frases": "No Zaldemy, você ouve a pronúncia de cada frase, fala em voz alta e a inteligência artificial corrige",
+          "metodo": "No Zaldemy, a frase que você erra volta na hora certa, com repetição espaçada"
         }
       }
     },
     "es": {
       "lang_html": "es",
-      "etiqueta_quiz": "Quiz de inglés",
-      "comente_ab": "Comenta A o B 👇",
-      "resposta_label": "Respuesta:",
-      "outras_label": "Otras que engañan:",
-      "salve": "Guárdalo para no pasar pena. 📌",
+      "numeros": ["Uno", "Dos", "Tres"],
+      "publico": {"mulher": "toda mujer", "homem": "todo hombre", "todos": "todo el mundo"},
+      "como_funciona": "Cómo funciona",
+      "promo_etiqueta2": "Habla y te corrige",
+      "promo_gratis": "¡Gratis!",
       "frente": "FRENTE",
       "verso": "REVERSO",
       "chat_voce": "Tú",
@@ -100,14 +102,14 @@
       "linha_idiomas": "Aprende inglés y 15 idiomas más.",
       "badge_topo": "DISPONIBLE EN",
       "finais": {
-        "tiktok": {"banner": "Gratis. **Busca Zaldemy en**", "fala": "Gratis. Busca Zaldemy en Google Play."},
-        "instagram": {"banner": "Gratis. **Link en la bio**", "fala": "Gratis en Google Play. Link en la bio."},
-        "facebook": {"banner": "Gratis. **Link en la descripción**", "fala": "Gratis en Google Play. Link en la descripción."}
+        "tiktok": {"banner": "Busca Zaldemy en", "fala": "Gratis. Busca Zaldemy en Google Play."},
+        "instagram": {"banner": "Link en la bio", "fala": "Gratis en Google Play. Link en la bio."},
+        "facebook": {"banner": "Link en la descripción", "fala": "Gratis en Google Play. Link en la descripción."}
       },
       "descricao": {
-        "comente": "Comenta A o B antes de ver la respuesta 👇",
-        "salve_tiktok": "Guárdalo para no caer en esta trampa 📌",
-        "salve_instagram": "Guarda este post y sigue a @zaldemy para más trampas del inglés 📌",
+        "comente": {"frases": "¿Cuál ya sabías? Comenta 👇", "metodo": "¿Te pasa a ti también? Comenta 👇"},
+        "salve_tiktok": "Guárdalo para usarlo cuando lo necesites 📌",
+        "salve_instagram": "Guarda este post y sigue a @zaldemy para más tips de inglés 📌",
         "gratis": "Es gratis.",
         "procure": "Busca Zaldemy en Google Play.",
         "link_bio": "Link en la bio 🔗",
@@ -116,8 +118,8 @@
         "credito_elevenlabs": "🎙️ Voz generada por IA",
         "hashtags": "#aprenderingles #inglesfacil #ingles #englishtips #zaldemy",
         "frase_recurso": {
-          "flashcard": "En Zaldemy, la palabra que fallas se vuelve flashcard con repaso espaciado",
-          "chat": "En Zaldemy, hablas en inglés y la inteligencia artificial te corrige"
+          "frases": "En Zaldemy escuchas la pronunciación de cada frase, hablas en voz alta y la inteligencia artificial te corrige",
+          "metodo": "En Zaldemy, la frase que fallas vuelve en el momento justo, con repaso espaciado"
         }
       }
     }

@@ -1,0 +1,9 @@
+{# Um cartão de frase: número, frase em inglês, tradução e dica. Recebe f, n, cor, giro. #}
+<div class="card-frase" style="transform: rotate({{ giro }}deg);">
+  <div class="cf-linha">
+    <div class="cf-num" style="background: {{ cor }};">{{ n }}</div>
+    <div class="cf-en">{{ f.en|safe }}</div>
+  </div>
+  <div class="cf-trad" style="color: {{ cor }};">{{ f.traducao|safe }}</div>
+  <div class="cf-dica">{{ f.dica|safe }}</div>
+</div>

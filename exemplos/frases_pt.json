@@ -1,0 +1,35 @@
+{
+  "formato": "frases",
+  "publico": "mulher",
+  "situacao": "antes de viajar",
+  "etiqueta": "Viagem e segurança",
+  "titulo": "3 frases em inglês que **toda mulher** deve saber antes de viajar",
+  "frases": [
+    {
+      "en": "I'm not interested.",
+      "traducao": "Não tenho interesse.",
+      "dica": "Pra cortar uma abordagem sem dar abertura."
+    },
+    {
+      "en": "Please leave me alone.",
+      "traducao": "Por favor, me deixe em paz.",
+      "dica": "Firme e educada: deixa claro o limite."
+    },
+    {
+      "en": "I need help.",
+      "traducao": "Preciso de ajuda.",
+      "dica": "Fale alto, olhando direto pra uma pessoa."
+    }
+  ],
+  "chamada": "Salve antes da sua próxima viagem.",
+  "promo": {
+    "titulo": "Na hora do aperto, a frase tem que **sair natural.**",
+    "etiqueta": {
+      "icone": "som",
+      "texto": "Ouça a pronúncia"
+    }
+  },
+  "gancho_descricao": "3 frases em inglês que toda mulher deve saber antes de viajar",
+  "emoji_descricao": "✈️",
+  "narracao": []
+}

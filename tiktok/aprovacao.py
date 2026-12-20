@@ -5,7 +5,7 @@ Fluxo:
      ✅ Aprovar, ❌ Rejeitar e 🔄 Gerar outro.
   2. Um processo fica aguardando a resposta (só um por vez, controlado por arquivo de trava).
   3. Aprovado: publica no horário da publicação (ou na hora, se o horário já passou).
-     Rejeitado: não publica hoje. Gerar outro: refaz o quiz do dia e manda de novo.
+     Rejeitado: não publica hoje. Gerar outro: refaz o vídeo do dia e manda de novo.
   4. Sem resposta até o horário limite: não publica e avisa.
 """
 from __future__ import annotations
@@ -154,7 +154,7 @@ def mandar_para_aprovacao(estado: dict, dia: str, video: Path, texto: str, palav
         if not arquivo.exists():
             tg.enviar_texto(f"⚠ Falta o vídeo do {nome} ({arquivo.name}). Gere o conteúdo do dia de novo.")
             continue
-        tg.enviar_video(arquivo, f"▶ {nome} · quiz de {data_curta}\n\n{descricao}")
+        tg.enviar_video(arquivo, f"▶ {nome} · vídeo de {data_curta}\n\n{descricao}")
     lingua = "🇪🇸 espanhol" if video.parent.name == "es" else "🇧🇷 português"
     alerta = ""
     try:
@@ -164,7 +164,7 @@ def mandar_para_aprovacao(estado: dict, dia: str, video: Path, texto: str, palav
                       + ", ".join(suspeitos) + ".")
     except (OSError, ValueError):
         pass
-    msg = tg.enviar_texto(f"📅 Quiz de {data_curta} · {lingua} · palavra: {palavra}\n"
+    msg = tg.enviar_texto(f"📅 Vídeo de {data_curta} · {lingua}\n{palavra}\n"
                           f"Aprovar publica às {horario} em: {destinos()}.{alerta}",
                           reply_markup=botoes_do_dia(dia, h[:10]))
     estado["dias"][dia] = {"hash": h, "status": "pendente", "message_id": msg["message_id"],
@@ -222,7 +222,7 @@ def processar_novidades(estado: dict, espera: int = 25) -> None:
         item["status"] = novo
         item["respondido"] = datetime.now().isoformat(timespec="seconds")
         aviso = {"aprovado": "Aprovado! Vou publicar no horário.", "rejeitado": "Rejeitado. Não vou publicar hoje.",
-                 "gerar_outro": "Ok, vou gerar outro quiz e te mandar."}[novo]
+                 "gerar_outro": "Ok, vou gerar outro vídeo e te mandar."}[novo]
         tg.responder_botao(cq["id"], aviso)
         tg.trocar_botoes(mid, tg.teclado([[(ROTULO[novo], "ok:-:-")]]))
         log.info("Telegram: %s respondeu %s", dia, novo)
@@ -241,7 +241,7 @@ def regerar(dia: date) -> int:
     log_dia = RAIZ / "logs" / f"{date.today().isoformat()}.log"
     log_dia.parent.mkdir(exist_ok=True)
     with open(log_dia, "a", encoding="utf-8") as saida:
-        saida.write(f"\n# Telegram: gerar outro quiz de {dia.isoformat()}\n")
+        saida.write(f"\n# Telegram: gerar outro vídeo de {dia.isoformat()}\n")
         saida.flush()
         r = subprocess.run([str(python if python.exists() else sys.executable), str(RAIZ / "main.py"),
                             "--data", dia.isoformat(), "--forcar"], cwd=RAIZ, env=env, stdout=saida,
@@ -287,16 +287,16 @@ def aguardar_e_publicar(dia: date, cfg: dict, preparar, garantir=None) -> int:
                 if item["status"] == "aprovado" and agora >= quando:
                     log.info("Aprovado: publicando agora (%s)", destinos())
                     resultado = publicar_tudo(video, texto, cfg, palavras)
-                    tg.enviar_texto(f"Quiz \"{palavras[0] if palavras else ''}\":\n" + resumo_publicacao(resultado))
+                    tg.enviar_texto(f"\"{palavras[0] if palavras else ''}\":\n" + resumo_publicacao(resultado))
                     return max(resultado.values())
                 if item["status"] == "rejeitado":
                     log.info("Rejeitado pelo Telegram: não publico hoje")
                     return 0
                 if item["status"] == "gerar_outro":
-                    tg.enviar_texto("🔄 Gerando outro quiz... já te mando.")
+                    tg.enviar_texto("🔄 Gerando outro vídeo... já te mando.")
                     codigo = regerar(dia)
                     if codigo != 0:
-                        tg.enviar_texto("✖ A geração do novo quiz falhou. Veja o registro no painel.")
+                        tg.enviar_texto("✖ A geração do novo vídeo falhou. Veja o registro no painel.")
                         item["status"] = "pendente"  # deixa aprovar o anterior, se ainda existir
                         gravar_estado(estado)
                     continue

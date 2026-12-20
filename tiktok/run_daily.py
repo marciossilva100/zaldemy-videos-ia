@@ -64,7 +64,7 @@ def preparar(pasta: Path):
     quiz = pasta / "conteudo.json"
     if quiz.exists():
         c = json.loads(quiz.read_text(encoding="utf-8"))
-        palavras = [c.get("palavra", "")] + [o.get("en", "") for o in c.get("outras", [])]
+        palavras = c.get("registro") or [c.get("palavra", "")] + [o.get("en", "") for o in c.get("outras", [])]
     return video, texto, palavras
 
 

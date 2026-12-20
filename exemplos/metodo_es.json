@@ -1,0 +1,38 @@
+{
+  "formato": "metodo",
+  "tema": "olvidar lo que estudiaste",
+  "etiqueta": "Estudio de inglés",
+  "titulo": "¿Olvidas lo que aprendiste en **pocos días?**",
+  "palavras": [
+    "although",
+    "schedule",
+    "I've been"
+  ],
+  "apoio": "Leer y releer no sirve.",
+  "conclusao": "El secreto es poner a prueba tu memoria.",
+  "como_funciona": {
+    "titulo": "Intenta recordar **antes** de voltearla.",
+    "frente": "Lo olvidé",
+    "verso": "I forgot.",
+    "passos": [
+      {
+        "icone": "erro",
+        "texto": "¿Fallaste? **Vuelve mañana.**"
+      },
+      {
+        "icone": "acerto",
+        "texto": "¿Acertaste? **En unos días.**"
+      }
+    ]
+  },
+  "promo": {
+    "titulo": "Tus flashcards se vuelven **preguntas.**",
+    "etiqueta": {
+      "icone": "livro",
+      "texto": "Tus frases"
+    }
+  },
+  "gancho_descricao": "¿Olvidas lo que aprendiste en inglés en pocos días?",
+  "emoji_descricao": "🧠",
+  "narracao": []
+}

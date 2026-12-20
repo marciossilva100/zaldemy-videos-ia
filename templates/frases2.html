@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="{{ lang_html }}">
+<head>
+<meta charset="utf-8">
+<style>
+{{ css_base|safe }}
+{% include "_frases.css" %}
+body { background: {{ p2.base }}; }
+.coluna {
+  position: absolute; left: 90px; top: 480px; width: 860px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 44px;
+}
+.chamada {
+  width: 830px; margin-top: 6px; text-align: center; color: #fff;
+  font-size: 68px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.02;
+}
+</style>
+</head>
+<body>
+<div class="circulo-bg" style="left: -380px; top: -320px; width: 860px; height: 820px; background: {{ p2.claro }};"></div>
+<div class="circulo-bg" style="left: 600px; top: 1440px; width: 820px; height: 820px; background: {{ p2.escuro }};"></div>
+<div class="coluna">
+{% with f = frases[1], n = 2, cor = p2.escuro, giro = 1 %}{% include "_card_frase.html" %}{% endwith %}
+{% with f = frases[2], n = 3, cor = p2.escuro, giro = -0.6 %}{% include "_card_frase.html" %}{% endwith %}
+<div class="chamada">{{ chamada_html|safe }}</div>
+</div>
+<script>{{ fit_js|safe }}</script>
+</body>
+</html>

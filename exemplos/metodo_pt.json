@@ -1,0 +1,38 @@
+{
+  "formato": "metodo",
+  "tema": "esquecer o que estudou",
+  "etiqueta": "Estudo de inglês",
+  "titulo": "Você esquece o que aprendeu em **poucos dias?**",
+  "palavras": [
+    "although",
+    "schedule",
+    "I've been"
+  ],
+  "apoio": "Ler e reler não resolve.",
+  "conclusao": "O segredo é testar a sua memória.",
+  "como_funciona": {
+    "titulo": "Tente lembrar **antes** de virar.",
+    "frente": "Eu esqueci",
+    "verso": "I forgot.",
+    "passos": [
+      {
+        "icone": "erro",
+        "texto": "Errou? **Volta amanhã.**"
+      },
+      {
+        "icone": "acerto",
+        "texto": "Acertou? **Só em alguns dias.**"
+      }
+    ]
+  },
+  "promo": {
+    "titulo": "Seus flashcards viram **perguntas da IA.**",
+    "etiqueta": {
+      "icone": "livro",
+      "texto": "Suas frases"
+    }
+  },
+  "gancho_descricao": "Você esquece o que aprendeu em inglês em poucos dias?",
+  "emoji_descricao": "🧠",
+  "narracao": []
+}

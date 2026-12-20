@@ -371,9 +371,13 @@ PASTA_INGLES = Path(__file__).resolve().parent.parent / "assets" / "ingles"
 PONTUACAO = ".,;:!?…"
 
 
+PAUSA_LONGA = "‖"   # marca de pausa na narração ("Errou? ‖ Volta amanhã.")
+PAUSA_LONGA_S = 0.45
+
+
 def sem_marcas(texto: str) -> str:
-    """Narração para ler/mostrar (tira as marcas ⟦ ⟧ dos trechos em inglês)."""
-    return MARCA_INGLES.sub(r"\1", texto)
+    """Narração para ler/mostrar (tira as marcas ⟦ ⟧ dos trechos em inglês e as de pausa)."""
+    return re.sub(r"\s*" + PAUSA_LONGA + r"\s*", " ", MARCA_INGLES.sub(r"\1", texto)).strip()
 
 
 def partes_da_narracao(texto: str) -> list[tuple[bool, str]]:
@@ -455,8 +459,13 @@ def sintetizar_narracao(tts, provedor: str, cfg: dict, idioma: str, texto: str, 
                         suspeitos: list | None = None) -> float:
     """Grava a narração. Os trechos marcados ⟦assim⟧ são gravados à parte com o idioma travado em
     inglês (a voz em português lia "data" e "sympathetic" como português) e emendados no lugar."""
-    partes = partes_da_narracao(texto)
-    if not any(en for en, _ in partes):
+    partes: list[tuple[bool, str]] = []
+    longa: list[bool] = []  # pausa longa antes deste trecho (marca ‖)
+    for b, bloco in enumerate(p for p in texto.split(PAUSA_LONGA) if p.strip()):
+        for j, parte in enumerate(partes_da_narracao(bloco)):
+            partes.append(parte)
+            longa.append(b > 0 and j == 0)
+    if not any(en for en, _ in partes) and not any(longa):
         return tts.sintetizar(sem_marcas(texto), idioma, destino)
     PASTA_INGLES.mkdir(parents=True, exist_ok=True)
     temp = destino.parent / f"_{destino.stem}_partes"
@@ -474,7 +483,7 @@ def sintetizar_narracao(tts, provedor: str, cfg: dict, idioma: str, texto: str, 
             _aparar(bruto, limpo)
             if pedacos:  # pausa antes deste trecho: maior se o anterior terminou com pontuação
                 anterior = partes[i - 1][1]
-                pausas.append(0.30 if anterior[-1:] in PONTUACAO else 0.07)
+                pausas.append(PAUSA_LONGA_S if longa[i] else 0.30 if anterior[-1:] in PONTUACAO else 0.07)
             pedacos.append(limpo)
         dur = _juntar_com_pausas(pedacos, pausas, destino)
         log.info("[%s] %s: %d trechos (%d em inglês)", idioma, destino.name, len(partes),

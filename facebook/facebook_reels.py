@@ -907,7 +907,7 @@ def main(argv=None) -> int:
     palavras = []
     if (pasta / "conteudo.json").exists():
         c = json.loads((pasta / "conteudo.json").read_text(encoding="utf-8"))
-        palavras = [c.get("palavra", "")] + [o.get("en", "") for o in c.get("outras", [])]
+        palavras = c.get("registro") or [c.get("palavra", "")] + [o.get("en", "") for o in c.get("outras", [])]
     if args.so:
         texto_fb, texto_ig = textos_meta(pasta)
         texto = texto_fb if args.so == "facebook" else texto_ig

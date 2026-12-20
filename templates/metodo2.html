@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="{{ lang_html }}">
+<head>
+<meta charset="utf-8">
+<style>
+{{ css_base|safe }}
+body { background: #4BB6C4; }
+.circulo-bg { position: absolute; border-radius: 50%; }
+.etq {
+  position: absolute; left: 90px; top: 270px; height: 63px; padding: 0 31px;
+  display: inline-flex; align-items: center; border-radius: 32px; background: #0B1220; color: #fff;
+  font-size: 29px; font-weight: 800; letter-spacing: 0.085em; text-transform: uppercase; white-space: nowrap;
+}
+.titulo {
+  position: absolute; left: 90px; top: 520px; width: 880px; height: 240px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  font-size: 106px; font-weight: 800; letter-spacing: -0.045em; line-height: 0.98; color: #0B1220;
+}
+.titulo > div { width: 100%; padding-bottom: 0.2em; }
+.hl { color: #fff; }
+.cartao {
+  position: absolute; top: 790px; width: 360px; height: 305px; border-radius: 34px;
+  box-shadow: 0 18px 0 #1B7F8E; padding: 0 26px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+}
+.cartao.frente { left: 85px; background: #fff; transform: rotate(-2deg); }
+.cartao.verso { left: 565px; background: #0B1220; transform: rotate(3deg); }
+.cartao .rot { font-size: 27px; font-weight: 800; letter-spacing: 0.14em; margin-bottom: 10px; }
+.cartao.frente .rot { color: #0E7490; }
+.cartao.verso .rot { color: #A5F3FC; }
+.cartao .txt { width: 100%; height: 150px; display: flex; align-items: center; justify-content: center;
+  font-size: 62px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; }
+.cartao.frente .txt { color: #0B1220; }
+.cartao.verso .txt { color: #FBBF24; }
+.virar { position: absolute; left: 474px; top: 905px; width: 64px; height: 64px; }
+.passo {
+  position: absolute; left: 90px; width: 830px; height: 122px; border-radius: 30px; background: #111C2C;
+  display: flex; align-items: center; padding: 0 30px; gap: 26px;
+}
+.passo.p1 { top: 1305px; }
+.passo.p2 { top: 1450px; }
+.passo .ic { flex: 0 0 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+.passo.erro .ic { background: #F87171; }
+.passo.acerto .ic { background: #4ADE80; }
+.passo .tx { flex: 1; min-width: 0; height: 64px; line-height: 64px; white-space: nowrap;
+  font-size: 50px; font-weight: 800; letter-spacing: -0.03em; color: #fff; }
+.passo.erro .hl { color: #FCA5A5; }
+.passo.acerto .hl { color: #86EFAC; }
+</style>
+</head>
+<body>
+<div class="circulo-bg" style="left: -420px; top: -360px; width: 880px; height: 860px; background: #8FD9E3;"></div>
+<div class="circulo-bg" style="left: 600px; top: 1440px; width: 880px; height: 880px; background: #3FA4B1;"></div>
+<div class="etq">{{ t.como_funciona }}</div>
+<div class="titulo" data-fit data-fit-min="64"><div>{{ cf_titulo_html|safe }}</div></div>
+<div class="cartao frente">
+  <div class="rot">{{ t.frente }}</div>
+  <div class="txt" data-fit data-fit-min="30"><div>{{ cf_frente_html|safe }}</div></div>
+</div>
+<svg class="virar" viewBox="0 0 24 24" fill="none" stroke="#0B1220" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>
+</svg>
+<div class="cartao verso">
+  <div class="rot">{{ t.verso }}</div>
+  <div class="txt" data-fit data-fit-min="30"><div>{{ cf_verso_html|safe }}</div></div>
+</div>
+{% for p in passos %}
+<div class="passo p{{ loop.index }} {{ p.icone }}">
+  <div class="ic">
+    {% if p.icone == 'erro' %}
+    <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#3B0A0A" stroke-width="3.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    {% else %}
+    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#052E16" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    {% endif %}
+  </div>
+  <div class="tx" data-fit data-fit-min="30">{{ p.html|safe }}</div>
+</div>
+{% endfor %}
+<script>{{ fit_js|safe }}</script>
+</body>
+</html>

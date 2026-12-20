@@ -1,11 +1,6 @@
-IDIOMA: português do Brasil. Todos os textos dos banners, a narração e a descrição vão em português.
-- A pegadinha precisa enganar de verdade um BRASILEIRO: um falso cognato inglês x português.
-- A pergunta segue o modelo: O que é “palavra”?
-- resposta_titulo segue o modelo: B) Tecido!
+IDIOMA: português do Brasil. Todos os textos vão em português, menos as frases em inglês (o "en" das frases, as "palavras" e o verso do cartão).
+- Fale como o brasileiro fala no dia a dia: "pra", "a gente", "você". Nada de português de Portugal.
+- Título do formato "frases": "3 frases em inglês que toda mulher deve saber ..." / "todo homem" / "todo mundo".
+- Pense no dia a dia do brasileiro: viagem pro exterior, entrevista em empresa gringa, trabalho remoto, turista no Brasil, séries, intercâmbio.
+- As dicas e os problemas pensam no BRASILEIRO: o erro de quem traduz do português ao pé da letra (ex.: "I have 30 years" em vez de "I'm 30", "I'm agree" em vez de "I agree").
 - Nos banners pode aparecer "IA" (a voz lê "inteligência artificial").
-
-PEGADINHA SÓ PARA BRASILEIRO
-- O erro tem que vir do português: a palavra inglesa parece uma palavra portuguesa real, e o brasileiro entende errado por causa disso. A opção errada e o "errado" das "outras" são palavras portuguesas reais que o brasileiro de fato confunde.
-- Pense em como o brasileiro lê e ouve a frase em inglês no dia a dia (séries, trabalho, redes sociais), não em como um hispanofalante entenderia. Uma pegadinha do espanhol não serve aqui.
-- Funcionam para brasileiro (exemplos, não repita os já usados): pretend/pretender, push/puxar, parents/parentes, exquisite/esquisito, college/colégio, lunch/lanche, costume/costume, data/data, novel/novela, prejudice/prejuízo, injury/injúria, comprehensive/compreensivo.
-- Não servem para brasileiro (são pegadinhas do espanhol): embarrassed/embarazada, constipated/constipado, carpet/carpeta, molest/molestar, exit/éxito.

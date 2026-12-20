@@ -17,9 +17,11 @@ TEMPLATES = RAIZ / "templates"
 ASSETS = RAIZ / "assets"
 
 
-def escolher_paletas(cfg: dict, dia: date) -> tuple[dict, dict]:
-    """Par de cores (banner 1, banner 2) pelo dia do ano. Nunca são iguais."""
-    paleta = cfg["cores"]["paleta"]
+def escolher_paletas(cfg: dict, dia: date, excluir: tuple[str, ...] = ("roxo",)) -> tuple[dict, dict]:
+    """Par de cores (banner 1, banner 2) pelo dia do ano. Nunca são iguais.
+
+    O roxo fica de fora: é a cor do banner do Zaldemy, que vem logo depois."""
+    paleta = [p for p in cfg["cores"]["paleta"] if p.get("nome") not in excluir]
     n = len(paleta)
     dia_ano = dia.timetuple().tm_yday
     i1 = dia_ano % n
@@ -77,15 +79,13 @@ def _pontuacao(texto_html: str) -> str:
     return "".join(partes)
 
 
-def _frase_html(frase: str, palavra: str) -> str:
-    """Frase entre aspas curvas com a palavra-pegadinha destacada."""
-    frase = frase.strip().strip('"“”').replace("'", "’")
-    esc = html.escape(frase)
-    padrao = re.compile(r"(?<![\w])(" + re.escape(html.escape(palavra)) + r")(?![\w])", re.IGNORECASE)
-    esc, n = padrao.subn(r'<span class="pegadinha">\1</span>', esc, count=1)
-    if n == 0:
-        log.warning("A palavra '%s' não foi encontrada na frase '%s'", palavra, frase)
-    return _pontuacao(f"“{esc}”")
+def _destaque(texto: str) -> str:
+    """Escapa o texto e troca **trecho** pelo destaque colorido (<span class="hl">)."""
+    return _pontuacao(re.sub(r"\*\*(.+?)\*\*", r'<span class="hl">\1</span>', html.escape(texto or "")))
+
+
+def _simples(texto: str) -> str:
+    return _pontuacao(html.escape(texto or ""))
 
 
 def _arquivo_tela(nome: str | None) -> str | None:
@@ -98,6 +98,11 @@ def _arquivo_tela(nome: str | None) -> str | None:
         if p.exists():
             return p.resolve().as_uri()
     return None
+
+
+def templates_do_formato(formato: str) -> list[str]:
+    """Os 3 templates do vídeo: os 2 do formato + a apresentação do Zaldemy."""
+    return [f"{formato}1.html", f"{formato}2.html", "promo.html"]
 
 
 def preparar_contexto(cfg: dict, idioma: str, conteudo: dict, dia: date) -> dict:
@@ -114,15 +119,13 @@ def preparar_contexto(cfg: dict, idioma: str, conteudo: dict, dia: date) -> dict
         badge_uri = badge.resolve().as_uri()
     else:
         badge_uri = None
-        log.warning("[%s] %s não existe: usando o selo de fallback em CSS", idioma, badge.name)
+        log.info("[%s] %s não existe: usando o selo em CSS", idioma, badge.name)
 
-    tela = conteudo.get("banner3", {}).get("tela")
-    tela_print = _arquivo_tela(tela)
-    if tela and not tela_print:
-        log.info("[%s] Print 'assets/telas/%s' não existe: usando phone_treino.png", idioma, tela)
-
+    c = conteudo
+    cf = c.get("como_funciona") or {}
+    promo = c.get("promo") or {}
     return {
-        "c": conteudo,
+        "c": c,
         "t": t,
         "lang_html": t.get("lang_html", idioma),
         "cores": cfg["cores"],
@@ -131,23 +134,26 @@ def preparar_contexto(cfg: dict, idioma: str, conteudo: dict, dia: date) -> dict
         "assets": assets_uri,
         "css_base": css_base,
         "fit_js": (TEMPLATES / "fit.js").read_text(encoding="utf-8"),
-        "frase_html": _frase_html(conteudo["frase"], conteudo["palavra"]),
-        "pergunta_html": _pontuacao(html.escape(conteudo["pergunta"])),
-        "comente_html": _emoji(html.escape(t["comente_ab"])),
-        "correcao_html": _pontuacao(_negrito(conteudo["correcao"])),
-        "salve_html": _emoji(_pontuacao(html.escape(t["salve"]))),
-        "resposta_html": _pontuacao(html.escape(t["resposta_label"]))
-        + ' <span class="valor">' + _pontuacao(html.escape(conteudo["resposta_titulo"])) + "</span>",
-        "titulo1_html": _pontuacao(html.escape(conteudo["banner3"]["titulo_1"])),
-        "titulo2_html": _pontuacao(html.escape(conteudo["banner3"]["titulo_2"])),
-        "gratis_html": _negrito(t["finais"]["tiktok"]["banner"]),
+        "titulo_html": _destaque(c.get("titulo", "")),
+        "frases": [{"en": _simples(f.get("en")), "traducao": _simples(f.get("traducao")), "dica": _simples(f.get("dica"))}
+                   for f in c.get("frases") or []],
+        "chamada_html": _simples(c.get("chamada", "")),
+        "apoio_html": _simples(c.get("apoio", "")),
+        "conclusao_html": _simples(c.get("conclusao", "")),
+        "cf_titulo_html": _destaque(cf.get("titulo", "")),
+        "cf_frente_html": _pontuacao("“" + html.escape(cf.get("frente", "")) + "”"),
+        "cf_verso_html": _simples(cf.get("verso", "")),
+        "passos": [{"icone": p.get("icone"), "html": _destaque(p.get("texto", ""))} for p in cf.get("passos") or []],
+        "promo_titulo_html": _destaque(promo.get("titulo", "")),
+        "promo_etiqueta": promo.get("etiqueta") or {},
+        "linha_final": t["finais"]["tiktok"]["banner"],
         "badge": badge_uri,
-        "tela_print": tela_print,
+        "phone": _arquivo_tela("treino_promo") or (ASSETS / "phone_treino.png").resolve().as_uri(),
     }
 
 
 def renderizar_banners(cfg: dict, idioma: str, conteudo: dict, dia: date, pasta: Path) -> list[Path]:
-    """Gera banner1..3.html e banner1..3.png em `pasta`. Retorna os PNGs."""
+    """Gera banner1..3.html e banner1..3.png em `pasta` (e o banner 3 de cada rede). Retorna os PNGs."""
     from playwright.sync_api import sync_playwright
 
     env = Environment(loader=FileSystemLoader(str(TEMPLATES)), autoescape=select_autoescape(["html"]))
@@ -155,17 +161,17 @@ def renderizar_banners(cfg: dict, idioma: str, conteudo: dict, dia: date, pasta:
     pasta.mkdir(parents=True, exist_ok=True)
 
     htmls = []
-    for i in (1, 2, 3):
+    for i, nome in enumerate(templates_do_formato(conteudo["formato"]), start=1):
         destino = pasta / f"banner{i}.html"
-        destino.write_text(env.get_template(f"banner{i}.html").render(**ctx), encoding="utf-8")
+        destino.write_text(env.get_template(nome).render(**ctx), encoding="utf-8")
         htmls.append(destino)
-    # Banner 3 de cada rede: muda só o final ("Link na bio", "Link na descrição")
+    # Banner 3 de cada rede: muda só a linha de cima do selo ("Link na bio", "Link na descrição")
     variantes = []
     for rede, fim in cfg["textos"][idioma]["finais"].items():
         if rede == "tiktok":
             continue
         destino = pasta / f"banner3_{rede}.html"
-        destino.write_text(env.get_template("banner3.html").render(**{**ctx, "gratis_html": _negrito(fim["banner"])}),
+        destino.write_text(env.get_template("promo.html").render(**{**ctx, "linha_final": fim["banner"]}),
                            encoding="utf-8")
         variantes.append(destino)
 
@@ -174,21 +180,17 @@ def renderizar_banners(cfg: dict, idioma: str, conteudo: dict, dia: date, pasta:
         navegador = pw.chromium.launch()
         try:
             pagina = navegador.new_page(viewport={"width": 1080, "height": 1920}, device_scale_factor=1)
-            for i, arq in enumerate(htmls, start=1):
+            for i, arq in enumerate(htmls + variantes, start=1):
                 pagina.goto(arq.resolve().as_uri(), wait_until="load")
                 pagina.evaluate("document.fonts.ready.then(() => true)")
                 pagina.wait_for_function("window.__fitDone === true", timeout=15000)
                 estourou = pagina.eval_on_selector_all("[data-fit-estourou]", "els => els.map(e => e.textContent.trim())")
                 if estourou:
-                    log.warning("[%s] banner%d: texto não coube nem no tamanho mínimo: %s", idioma, i, estourou)
-                png = pasta / f"banner{i}.png"
+                    log.warning("[%s] %s: texto não coube nem no tamanho mínimo: %s", idioma, arq.name, estourou)
+                png = arq.with_suffix(".png")
                 pagina.screenshot(path=str(png), full_page=False)
-                pngs.append(png)
-            for arq in variantes:
-                pagina.goto(arq.resolve().as_uri(), wait_until="load")
-                pagina.evaluate("document.fonts.ready.then(() => true)")
-                pagina.wait_for_function("window.__fitDone === true", timeout=15000)
-                pagina.screenshot(path=str(arq.with_suffix(".png")), full_page=False)
+                if arq in htmls:
+                    pngs.append(png)
         finally:
             navegador.close()
     log.info("[%s] Banners renderizados em %s", idioma, pasta)

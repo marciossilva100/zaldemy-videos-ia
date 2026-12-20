@@ -155,12 +155,16 @@ def montar_textos(pasta: Path) -> tuple[str, str, list[str], str]:
     """(título, descrição, tags, idioma) a partir do conteudo.json e da descrição do TikTok."""
     c = json.loads((pasta / "conteudo.json").read_text(encoding="utf-8"))
     idioma = pasta.name
-    pergunta = c.get("pergunta", "").strip()
-    sufixo = " Trampa del inglés 🇺🇸" if idioma == "es" else " Pegadinha do inglês 🇺🇸"
-    titulo = re.sub(r"[<>]", "", pergunta + sufixo)[:100]
+    base = re.sub(r"\s+", " ", c.get("titulo", "").replace("**", "")).strip()
+    if base:
+        titulo = base + " 🇺🇸"
+    else:  # vídeo antigo (quiz)
+        sufixo = " Trampa del inglés 🇺🇸" if idioma == "es" else " Pegadinha do inglês 🇺🇸"
+        titulo = c.get("pergunta", "").strip() + sufixo
+    titulo = re.sub(r"[<>]", "", titulo)[:100]
     descricao = re.sub(r"[<>]", "", secao(pasta / "descricoes.txt", "TIKTOK"))[:5000]
     tags, total = [], 0
-    for t in re.findall(r"#(\w+)", descricao) + [c.get("palavra", ""), "zaldemy"]:
+    for t in re.findall(r"#(\w+)", descricao) + ["zaldemy"]:
         t = t.strip()
         if t and t.lower() not in (x.lower() for x in tags) and total + len(t) + 1 <= 450:
             tags.append(t)

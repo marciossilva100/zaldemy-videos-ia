@@ -1,25 +1,33 @@
-FORMATO: quiz com pegadinha (falso cognato). São 3 banners verticais e um vídeo curto narrado:
-- Banner 1 (pergunta): contexto curto de uma situação real, uma frase em inglês com a palavra-pegadinha, a pergunta e duas opções (A e B). Uma opção é a tradução falsa (o falso cognato) e a outra é a certa.
-- Banner 2 (resposta): a resposta certa, uma correção curta (qual é a palavra inglesa para o sentido falso, com essa palavra entre ** **) e mais duas "outras que enganam" (palavras inglesas diferentes, com a tradução errada que as pessoas pensam e a certa).
-- Banner 3 (Zaldemy): título em duas linhas e um recurso do app ligado ao tema.
+FORMATOS (o sistema reveza: um dia cada formato). Cada vídeo tem 3 banners verticais, narrados com voz e música.
 
-REGRAS DE CONTEÚDO
-- Escolha palavras do dia a dia, que muita gente realmente erra.
-- O banner 1 não pode ter cara de propaganda: não cite Zaldemy em contexto, frase, pergunta nem opções. O Zaldemy aparece só no banner 3.
-- A palavra-pegadinha deve aparecer exatamente na frase e, entre aspas curvas “ ”, na pergunta. A frase é curta, natural e termina com ponto.
-- Os 2 destaques do banner 3 são textos curtos sobre um recurso real do app.
-- Cite apenas estes recursos reais do app (não invente nenhum outro):
-  - flashcards com repetição espaçada;
-  - ouvir a pronúncia de cada frase;
-  - criar as próprias frases;
-  - falar e a inteligência artificial corrigir;
-  - treino com perguntas faladas geradas a partir do conteúdo do usuário, com nota de pronúncia, gramática e fluência;
-  - 16 idiomas, tudo explicado em português (no quiz em espanhol: "inglés y 15 idiomas más", sem citar português).
+1) FRASES PARA UMA SITUAÇÃO ("frases")
+- Banner 1: etiqueta do assunto, título "3 frases em inglês que toda mulher / todo homem deve saber <situação>" e a frase 1.
+- Banner 2: as frases 2 e 3 e uma chamada para salvar.
+- Cada frase tem: a frase em inglês (curta, natural, a que um nativo diria de verdade), a tradução e uma dica curta de quando ou como usar.
+- Situações do dia a dia, de preferência com alguma emoção ou necessidade real: segurança, antes de viajar, no restaurante, ao conhecer alguém, primeiro encontro, entrevista de emprego, primeiro dia de trabalho, reunião, aeroporto, hotel, médico ou farmácia, emergência, compras, pedir desculpas, recusar com educação, elogiar, reclamar de um serviço, negociar preço, pedir ajuda na rua. Varie bastante.
+- O público ("toda mulher", "todo homem", "todo mundo") precisa combinar com a situação: as frases e as dicas conversam com o dia a dia de quem é chamado. Nada de estereótipo ofensivo nem conteúdo sexual.
+- Frases úteis de verdade, que a pessoa salvaria. Evite frases óbvias de livro ("Hello, how are you?").
 
-NARRAÇÃO
-- O sistema monta a narração sozinho: a voz lê exatamente o texto de cada banner (contexto, frase, pergunta, opções, resposta, correção, outras que enganam, títulos e destaques).
-- Por isso escreva os textos dos banners para soarem naturais quando lidos em voz alta, e curtos, para o vídeo não ficar longo.
+2) COMO APRENDER ("metodo")
+- Banner 1: um problema real de quem estuda inglês, em forma de pergunta (ex.: esquece em poucos dias, trava na hora de falar, entende lendo mas não entende ouvindo, decora palavra solta e não consegue usar, estuda muito de uma vez e esquece), 3 palavras ou expressões em inglês que "somem", uma frase curta que derruba o jeito errado de estudar e a virada (o que funciona).
+- Banner 2 ("Como funciona"): uma instrução curta, um cartão com a mesma frase no idioma do vídeo (frente) e em inglês (verso), e o que acontece quando erra e quando acerta.
+- A técnica precisa ser verdadeira e ligada a um recurso real do app (lista abaixo).
+
+BANNER 3 (apresentação do Zaldemy; o visual é sempre o mesmo)
+- Título de 2 ou 3 linhas curtas que fecha a ideia do vídeo (ex.: "Na hora do aperto, a frase tem que sair natural." ou "Seus flashcards viram perguntas da IA.") e uma etiqueta curta com um recurso real do app ligado ao tema.
+
+RECURSOS REAIS DO APP (cite só estes, não invente nenhum outro)
+- flashcards com repetição espaçada (errou, volta logo; acertou, volta em alguns dias);
+- ouvir a pronúncia de cada frase;
+- criar as próprias frases;
+- falar em voz alta e a inteligência artificial corrigir;
+- treino com perguntas faladas geradas a partir do conteúdo do usuário, com nota de pronúncia, gramática e fluência;
+- 16 idiomas (no vídeo em espanhol: "inglés y 15 idiomas más").
+
+ESTILO
+- Frases curtas e diretas, como quem fala com um amigo. Nada de cara de propaganda nos banners 1 e 2.
+- Tudo é lido em voz alta: escreva para soar natural falado.
 
 DESCRIÇÃO
-- "gancho_descricao": o contexto + a frase, no idioma do quiz, no estilo do exemplo do esquema (ex.: Na loja de roupas, o vendedor diz: "This fabric is soft")
-- "emoji_descricao": um emoji ligado ao cenário.
+- "gancho_descricao": a primeira linha da legenda (pode ser o título, sem as marcas **).
+- "emoji_descricao": um emoji ligado ao tema.

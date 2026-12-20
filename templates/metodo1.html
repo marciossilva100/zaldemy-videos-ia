@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="{{ lang_html }}">
+<head>
+<meta charset="utf-8">
+<style>
+{{ css_base|safe }}
+body { background: #0F172A; }
+.circulo-bg { position: absolute; border-radius: 50%; background: #1E293B; }
+.etq {
+  position: absolute; left: 90px; top: 270px; height: 63px; padding: 0 31px;
+  display: inline-flex; align-items: center; border-radius: 32px; background: #FBBF24; color: #0F172A;
+  font-size: 29px; font-weight: 800; letter-spacing: 0.085em; text-transform: uppercase; white-space: nowrap;
+}
+.titulo {
+  position: absolute; left: 90px; top: 470px; width: 790px; height: 480px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  font-size: 120px; font-weight: 800; letter-spacing: -0.04em; line-height: 0.98;
+}
+.titulo > div { width: 100%; padding-bottom: 0.2em; text-wrap: balance; }
+.hl { color: #FBBF24; }
+.chips { position: absolute; left: 90px; top: 985px; width: 860px; display: flex; flex-wrap: wrap; gap: 22px 20px; }
+.chip {
+  padding: 10px 30px 16px 30px; border-radius: 18px; font-size: 58px; font-weight: 800;
+  letter-spacing: -0.02em; white-space: nowrap; line-height: 1.1;
+}
+.chip.c1 { background: #E5E7EB; color: #0F172A; transform: rotate(-2deg); box-shadow: 0 8px 0 rgba(0, 0, 0, 0.25); }
+.chip.c2 { background: rgba(251, 191, 36, 0.55); color: rgba(15, 23, 42, 0.55); filter: blur(1.8px); transform: rotate(1deg); }
+.chip.c3 { background: rgba(71, 85, 105, 0.55); color: rgba(148, 163, 184, 0.55); filter: blur(4px); }
+.apoio {
+  position: absolute; left: 90px; top: 1335px; width: 860px; height: 64px; white-space: nowrap;
+  font-size: 46px; font-weight: 700; letter-spacing: -0.02em; color: #CBD5E1;
+}
+.conclusao {
+  position: absolute; left: 90px; top: 1408px; width: 860px; height: 180px;
+  font-size: 80px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.0; color: #FBBF24;
+}
+</style>
+</head>
+<body>
+<div class="circulo-bg" style="left: 620px; top: -380px; width: 880px; height: 880px;"></div>
+<div class="circulo-bg" style="left: -440px; top: 1500px; width: 880px; height: 880px;"></div>
+<div class="etq">{{ c.etiqueta }}</div>
+<div class="titulo" data-fit data-fit-min="70"><div>{{ titulo_html|safe }}</div></div>
+<div class="chips">
+  {% for w in c.palavras %}<div class="chip c{{ loop.index }}">{{ w }}</div>{% endfor %}
+</div>
+<div class="apoio" data-fit data-fit-min="30">{{ apoio_html|safe }}</div>
+<div class="conclusao" data-fit data-fit-min="48">{{ conclusao_html|safe }}</div>
+<script>{{ fit_js|safe }}</script>
+</body>
+</html>
